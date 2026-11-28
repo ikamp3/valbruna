@@ -145,6 +145,7 @@
       tips.append(li);
     }
     $("tips-card").hidden = !rows.length;
+    $("comp-card").hidden = !rows.length;
 
     // the list
     var tb = $("list").querySelector("tbody"); tb.textContent = "";
@@ -235,6 +236,14 @@
     $("config-banner").hidden = configured || demo;
     if (!configured && !demo) { $("email-form").querySelector("button").disabled = true; return; }
     var email = await auth.currentEmail();
-    if (email) showResult(email); else show("step-email");
+    if (email) return showResult(email);
+    show("step-email");
+    // Email typed on the homepage: fill it in and send the code straight away.
+    var pre = null;
+    try { pre = sessionStorage.getItem("vb_prefill_email"); sessionStorage.removeItem("vb_prefill_email"); } catch (e) {}
+    if (pre) {
+      $("email").value = pre;
+      $("email-form").requestSubmit();
+    }
   })();
 })();
