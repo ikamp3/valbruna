@@ -7,7 +7,7 @@ window.VB_I18N = {
   },
 
   de: {
-    "nav.how": "So funktioniert’s", "nav.people": "Wen wir schützen", "nav.banks": "Für Banken", "nav.recovery": "Nach dem Betrug", "nav.pricing": "Preise", "nav.company": "Unternehmen",
+    "nav.how": "So funktioniert’s", "nav.people": "Wen wir schützen", "nav.banks": "Für Banken", "nav.recovery": "Nach dem Betrug", "nav.pricing": "Preise", "nav.company": "Unternehmen", "nav.check": "Gratis-Check", "hero.check": "Kostenlos: Ist Ihre E-Mail-Adresse geleakt? In 30 Sekunden prüfen →", "price.free.btn": "Jetzt kostenlos testen", "end.btn": "Kostenloses Konto erstellen",
     "cta.access": "Zugang sichern", "cta.bank": "Partnerbank werden",
     "hero.meta": "Vallbruna SE · Wir erkennen Betrug, weltweit",
     "hero.h1": "Erkennen Sie Betrug, <em class=\"s\">bevor Sie zahlen.</em>",
@@ -109,7 +109,7 @@ window.VB_I18N = {
     "team.d1": "Gründer der Skrivanek Group", "team.d2": "Vom Ein-Mann-Büro in 15+ Länder", "team.d3": "CSA Research: Top 50 weltweit", "team.d4": "100+ Sprachen",
     "end.meta": "Früher Zugang · erste Pilotprojekte in Europa",
     "end.h2": "Bevor Sie zahlen, klicken oder antworten: <em class=\"s\">Fragen Sie Vallbruna, ob es Betrug ist.</em>",
-    "end.p": "Sichern Sie sich frühen Zugang, oder bringen Sie Vallbruna zu den Kunden Ihrer Bank.",
+    "end.p": "Starten Sie mit einem kostenlosen Konto und unserem Datenleck-Check, oder bringen Sie Vallbruna zu den Kunden Ihrer Bank.",
     "foot.tag": "Bevor Sie zahlen, klicken oder antworten: Fragen Sie Vallbruna, ob es Betrug ist.",
     "foot.c1": "Produkt", "foot.c2": "Lösungen", "foot.l1": "Banken", "foot.l2": "Familien", "foot.l3": "Unternehmen", "foot.l4": "Über uns", "foot.l5": "Sicherheit", "foot.l6": "Kontakt",
     "foot.legal": "© 2026 Vallbruna SE, Europäische Aktiengesellschaft (Societas Europaea). Vallbruna ist weder Bank noch Zahlungsdienstleister noch Anwaltskanzlei. Ergebnisse sind eine Entscheidungshilfe, keine Garantie. Fallakten des Recovery Desk bereiten Beweise auf, die Sie, Ihr Rechtsbeistand oder Ihre Bank einreichen; sie stellen keine Rechtsvertretung dar. Die angezeigten Preise sind geplante Preise zum Start. Die Beispielprüfungen auf dieser Seite verwenden fiktive Daten.",
@@ -119,7 +119,7 @@ window.VB_I18N = {
   },
 
   cs: {
-    "nav.how": "Jak to funguje", "nav.people": "Koho chráníme", "nav.banks": "Pro banky", "nav.recovery": "Po podvodu", "nav.pricing": "Ceník", "nav.company": "Společnost",
+    "nav.how": "Jak to funguje", "nav.people": "Koho chráníme", "nav.banks": "Pro banky", "nav.recovery": "Po podvodu", "nav.pricing": "Ceník", "nav.company": "Společnost", "nav.check": "Kontrola zdarma", "hero.check": "Zdarma: Unikl váš e-mail? Ověřte to za 30 sekund →", "price.free.btn": "Vyzkoušet zdarma", "end.btn": "Vytvořit účet zdarma",
     "cta.access": "Získat předběžný přístup", "cta.bank": "Partnerství pro banky",
     "hero.meta": "Vallbruna SE · Odhalujeme podvody po celém světě",
     "hero.h1": "Odhalte podvod <em class=\"s\">dřív, než zaplatíte.</em>",
@@ -221,7 +221,7 @@ window.VB_I18N = {
     "team.d1": "Zakladatel skupiny Skřivánek", "team.d2": "Z jednoho stolu do 15+ zemí", "team.d3": "CSA Research: top 50 na světě", "team.d4": "100+ jazyků",
     "end.meta": "Předběžný přístup · první piloty v Evropě",
     "end.h2": "Než zaplatíte, kliknete nebo odpovíte, <em class=\"s\">zeptejte se Vallbruny, jestli nejde o podvod.</em>",
-    "end.p": "Získejte předběžný přístup, nebo nabídněte Vallbrunu klientům své banky.",
+    "end.p": "Začněte s účtem zdarma a naší kontrolou úniku dat, nebo nabídněte Vallbrunu klientům své banky.",
     "foot.tag": "Než zaplatíte, kliknete nebo odpovíte, zeptejte se Vallbruny, jestli nejde o podvod.",
     "foot.c1": "Produkt", "foot.c2": "Řešení", "foot.l1": "Banky", "foot.l2": "Rodiny", "foot.l3": "Firmy", "foot.l4": "O nás", "foot.l5": "Bezpečnost", "foot.l6": "Kontakt",
     "foot.legal": "© 2026 Vallbruna SE, evropská akciová společnost (Societas Europaea). Vallbruna není banka, poskytovatel platebních služeb ani advokátní kancelář. Verdikty pomáhají s rozhodnutím, nejsou zárukou. Spisy Recovery Desk připravují důkazy, které podáváte vy, váš právní zástupce nebo vaše banka, a nepředstavují právní zastoupení. Uvedené ceny jsou plánované ceny při spuštění. Ukázkové kontroly na této stránce používají smyšlená data.",

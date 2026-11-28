@@ -1,6 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vallbruna</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Before you pay, click or reply, ask Vallbruna whether it's a scam. Calls, messages, emails, offers, contracts and investors, checked in seconds.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -126,6 +127,9 @@ em.s { font-family: var(--f-serif); font-style: italic; font-weight: 400; letter
 .hero .sub { font-size: clamp(17px, 1.6vw, 21px); color: rgba(255,255,255,.82); max-width: 54ch; }
 .hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
 .hero .ctas .btn-primary { background: #fff; color: #0B1317; }
+.hero .freecheck { margin: 18px 0 0; text-align: center; font-size: 15px; }
+.hero .freecheck a { color: #fff; text-decoration: underline; text-decoration-color: rgba(255,255,255,.5); text-underline-offset: 4px; font-weight: 500; }
+.hero .freecheck a:hover { text-decoration-color: #fff; }
 .hero .meta { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; color: rgba(255,255,255,.62); text-transform: uppercase; }
 
 /* report card (product visual) */
@@ -355,6 +359,8 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
 .lang button:hover { color: var(--night-fg); }
 .lang button[aria-pressed="true"] { background: rgba(255,255,255,.14); color: var(--night-fg); }
 @media (max-width: 1380px) { .nav .wrap > .btn-ghost { display: none; } }
+/* German and Czech menu labels are longer: drop the bank button earlier so the menu never overflows */
+@media (max-width: 1660px) { html:not([lang="en"]) .nav .wrap > .btn-ghost { display: none; } }
 @media (max-width: 400px) { .brand .wm { display: none; } }
 
 /* ===== v2: consumer-first additions ===== */
@@ -403,6 +409,7 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
       <li><a href="#recovery" data-i18n="nav.recovery">After a scam</a></li>
       <li><a href="#pricing" data-i18n="nav.pricing">Pricing</a></li>
       <li><a href="#company" data-i18n="nav.company">Company</a></li>
+      <li class="menu-only"><a href="check/" data-i18n="nav.check">Free check</a></li>
       <li class="menu-only"><a href="#start" data-i18n="cta.access">Get early access</a></li>
     </ul>
     <span class="spacer"></span>
@@ -427,6 +434,7 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
       <a class="btn btn-primary" href="#start" data-i18n="cta.access">Get early access</a>
       <a class="btn btn-ghost" href="#banks" data-i18n="cta.bank">Partner as a bank</a>
     </div>
+    <p class="freecheck"><a href="check/" data-i18n="hero.check">Free: has your email leaked? Check it in 30 seconds →</a></p>
 
     <div class="stage">
       <div class="tabs" role="tablist" aria-label="Example checks" data-i18n-aria="aria.examples">
@@ -666,7 +674,7 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
     </div>
     <div class="plans">
       <div class="plan"><span class="who" data-i18n="price.bank.who">Through your bank</span><h3 data-i18n="price.bank.h">Included</h3><div class="price">€0</div><ul><li data-i18n="price.bank.l1">Free when your bank partners with Vallbruna</li><li data-i18n="price.bank.l2">Unlimited checks</li><li data-i18n="price.bank.l3">Family alerts and Recovery Desk</li></ul><a class="btn btn-line" href="#banks" data-i18n="price.bank.btn">Ask your bank</a></div>
-      <div class="plan"><span class="who" data-i18n="price.free.who">Everyone</span><h3 data-i18n="price.free.h">Free</h3><div class="price">€0</div><ul><li data-i18n="price.free.l1">3 checks a month</li><li data-i18n="price.free.l2">Data-breach exposure check</li><li data-i18n="price.free.l3">Links, messages and calls</li></ul><a class="btn btn-line" href="#start" data-i18n="cta.access">Get early access</a></div>
+      <div class="plan"><span class="who" data-i18n="price.free.who">Everyone</span><h3 data-i18n="price.free.h">Free</h3><div class="price">€0</div><ul><li data-i18n="price.free.l1">3 checks a month</li><li data-i18n="price.free.l2">Data-breach exposure check</li><li data-i18n="price.free.l3">Links, messages and calls</li></ul><a class="btn btn-line" href="check/" data-i18n="price.free.btn">Try it free now</a></div>
       <div class="plan feat"><span class="who" data-i18n="price.fam.who">Households</span><h3>Family Shield</h3><div class="price" data-i18n="price.fam.price">$19.99<small> / month</small></div><ul><li data-i18n="price.fam.l1">Up to 6 people, including Senior Shield</li><li data-i18n="price.fam.l2">Unlimited checks</li><li data-i18n="price.fam.l3">One-tap family alerts</li><li data-i18n="price.fam.l4">Recovery Desk discount</li></ul><a class="btn btn-primary" href="#start" data-i18n="cta.access">Get early access</a></div>
       <div class="plan"><span class="who" data-i18n="price.biz.who">Businesses</span><h3 data-i18n="price.biz.h">Business Shield</h3><div class="price" data-i18n="price.biz.price">From $99<small> / month</small></div><ul><li data-i18n="price.biz.l1">Supplier, invoice and bank-detail checks</li><li data-i18n="price.biz.l2">Investor checks for founders</li><li data-i18n="price.biz.l3">Team accounts and API</li></ul><a class="btn btn-line" href="#start" data-i18n="price.biz.btn">Talk to us</a></div>
     </div>
@@ -710,9 +718,9 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
   <div class="wrap">
     <span class="meta ctameta" data-i18n="end.meta">Early access · first pilots in Europe</span>
     <h2 data-i18n="end.h2">Before you pay, click or reply, <em class="s">ask Vallbruna whether it's a scam.</em></h2>
-    <p data-i18n="end.p">Join early access, or bring Vallbruna to your bank's customers.</p>
+    <p data-i18n="end.p">Start with a free account and our data-breach check, or bring Vallbruna to your bank's customers.</p>
     <div class="row">
-      <button class="btn btn-primary" type="button" id="waitBtn" data-i18n="cta.access">Get early access</button>
+      <a class="btn btn-primary" href="check/" data-i18n="end.btn">Create your free account</a>
       <a class="btn btn-ghost" href="#banks" data-i18n="cta.bank">Partner as a bank</a>
     </div>
     <p class="notice" id="notice" role="status"></p>
@@ -727,7 +735,7 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
         <a class="brand" href="#top"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true" width="26" height="26"><circle cx="16" cy="16" r="15" stroke="currentColor" stroke-width="1.4"/><path d="M5 22 L12.5 11.5 L16.5 17 L20 12.5 L27 22" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.5 26 L16 22.5 L19.5 26" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Vallbruna</a>
         <p style="max-width:34ch" data-i18n="foot.tag">Before you pay, click or reply, ask Vallbruna whether it's a scam.</p>
       </div>
-      <div><h4 data-i18n="foot.c1">Product</h4><ul><li><a href="#how" data-i18n="nav.how">How it works</a></li><li><a href="#recovery">Recovery Desk</a></li><li><a href="#pricing" data-i18n="nav.pricing">Pricing</a></li></ul></div>
+      <div><h4 data-i18n="foot.c1">Product</h4><ul><li><a href="#how" data-i18n="nav.how">How it works</a></li><li><a href="#recovery">Recovery Desk</a></li><li><a href="check/" data-i18n="nav.check">Free check</a></li><li><a href="#pricing" data-i18n="nav.pricing">Pricing</a></li></ul></div>
       <div><h4 data-i18n="foot.c2">Solutions</h4><ul><li><a href="#banks" data-i18n="foot.l1">Banks</a></li><li><a href="#people" data-i18n="foot.l2">Families</a></li><li><a href="#people" data-i18n="foot.l3">Businesses</a></li></ul></div>
       <div><h4 data-i18n="nav.company">Company</h4><ul><li><a href="#company" data-i18n="foot.l4">About</a></li><li><a href="#engine" data-i18n="foot.l5">Security</a></li><li><a href="#start" data-i18n="foot.l6">Contact</a></li></ul></div>
     </div>
@@ -809,7 +817,6 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
   var nav = document.querySelector(".nav"), tog = document.getElementById("navtoggle");
   tog.addEventListener("click", function () { var o = nav.classList.toggle("open"); tog.setAttribute("aria-expanded", o ? "true" : "false"); });
   document.querySelectorAll("#navlinks a").forEach(function (a) { a.addEventListener("click", function () { nav.classList.remove("open"); tog.setAttribute("aria-expanded", "false"); }); });
-  document.getElementById("waitBtn").addEventListener("click", function () { document.getElementById("notice").textContent = meta().notice || ""; });
 
   var img = new Image();
   img.onload = function () { document.getElementById("heroPhoto").classList.add("has-img"); };
