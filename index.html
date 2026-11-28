@@ -331,15 +331,12 @@ section.s { padding-block: clamp(72px, 10vw, 128px); }
 /* FOUNDER */
 .team-head { display: grid; gap: 18px; max-width: 820px; margin-bottom: clamp(48px, 7vw, 88px); }
 .team-head blockquote { margin: 0; font-family: var(--f-serif); font-size: clamp(30px, 3.8vw, 48px); line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
-.team { display: grid; gap: clamp(56px, 8vw, 104px); }
-.member { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
-.member.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); }
-.member.flip .portrait { order: 2; }
-@media (max-width: 820px) { .member, .member.flip { grid-template-columns: 1fr; } .member.flip .portrait { order: 0; } .member .portrait { max-width: 420px; } }
-.portrait { aspect-ratio: 4 / 5; width: 100%; max-width: 100%; border-radius: 18px; overflow: hidden; background-color: #1a252b; background-size: cover; background-position: center 25%; }
-.portrait.p1 { background-image: url("img/founder-portrait.jpg"), linear-gradient(160deg, #2b3a44, #121b20); }
-.portrait.p2 { background-image: url("img/cofounder-portrait.jpg"), linear-gradient(160deg, #2b3a44, #121b20); }
-.member .txt { display: grid; gap: 18px; min-width: 0; max-width: 60ch; }
+.team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 6vw, 88px); align-items: start; }
+@media (max-width: 860px) { .team { grid-template-columns: 1fr; } }
+.member { border-top: 1px solid var(--line); padding-top: 28px; }
+.member .li { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 600; font-size: 15px; text-decoration: none; justify-self: start; }
+.member .li:hover { text-decoration: underline; text-underline-offset: 3px; }
+.member .txt { display: grid; gap: 16px; min-width: 0; }
 .member .rl { font-family: var(--f-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .member h3 { font-size: clamp(30px, 3.4vw, 44px); letter-spacing: -0.025em; }
 .member p { color: var(--muted); font-size: 17px; }
@@ -491,30 +488,6 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
     </ul>
   </div>
 </div>
-
-<!-- FREE CHECK -->
-<section class="s band" id="free">
-  <div class="wrap free-grid">
-    <div>
-      <span class="eyebrow" data-i18n="free.eyebrow">Free · 30 seconds</span>
-      <h2 data-i18n="free.h2">Has your email <em class="s">leaked?</em></h2>
-      <p class="lead" data-i18n="free.lead">Scammers buy leaked data to make fake messages look real: your name, your bank, the shop you ordered from. See what is already out there about you, and what to do next.</p>
-      <form class="freeform" id="freeForm" novalidate>
-        <label for="freeEmail" class="sr-only">Email address</label>
-        <input id="freeEmail" type="email" inputmode="email" autocomplete="email" required placeholder="you@example.com">
-        <button class="btn btn-primary" type="submit" data-i18n="free.btn">Check it free</button>
-      </form>
-      <p class="free-fine" data-i18n="free.fine">We email you a code to confirm the address is yours. That creates your free Vallbruna account.</p>
-    </div>
-    <aside class="comp">
-      <h3 data-i18n="comp.h">Scammed with leaked data? You may be owed compensation.</h3>
-      <p data-i18n="comp.p1">Under EU data protection law (GDPR, Article 82), a company that failed to protect your data can owe you compensation. The EU Court of Justice has confirmed this can include non-material harm, such as losing control over your data or the fear that it will be misused.</p>
-      <p data-i18n="comp.p2">If a phishing call or scam message used details from a data breach, or you lost money, keep every piece of evidence. Our Recovery Desk helps you document the case.</p>
-      <a href="#recovery" class="comp-link" data-i18n="comp.link">How the Recovery Desk helps →</a>
-      <p class="comp-fine" data-i18n="comp.fine">General information, not legal advice. Whether you have a claim depends on your case and your country.</p>
-    </aside>
-  </div>
-</section>
 
 <!-- WHAT CHANGED -->
 <section class="s band" id="shift">
@@ -703,6 +676,30 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
   </div>
 </section>
 
+<!-- FREE CHECK -->
+<section class="s band" id="free" style="padding-top:0">
+  <div class="wrap free-grid">
+    <div>
+      <span class="eyebrow" data-i18n="free.eyebrow">Free · 30 seconds</span>
+      <h2 data-i18n="free.h2">Has your email <em class="s">leaked?</em></h2>
+      <p class="lead" data-i18n="free.lead">Scammers buy leaked data to make fake messages look real: your name, your bank, the shop you ordered from. See what is already out there about you, and what to do next.</p>
+      <form class="freeform" id="freeForm" novalidate>
+        <label for="freeEmail" class="sr-only">Email address</label>
+        <input id="freeEmail" type="email" inputmode="email" autocomplete="email" required placeholder="you@example.com">
+        <button class="btn btn-primary" type="submit" data-i18n="free.btn">Check it free</button>
+      </form>
+      <p class="free-fine" data-i18n="free.fine">We email you a code to confirm the address is yours. That creates your free Vallbruna account.</p>
+    </div>
+    <aside class="comp">
+      <h3 data-i18n="comp.h">Scammed with leaked data? You may be owed compensation.</h3>
+      <p data-i18n="comp.p1">Under EU data protection law (GDPR, Article 82), a company that failed to protect your data can owe you compensation. The EU Court of Justice has confirmed this can include non-material harm, such as losing control over your data or the fear that it will be misused.</p>
+      <p data-i18n="comp.p2">If a phishing call or scam message used details from a data breach, or you lost money, keep every piece of evidence. Our Recovery Desk helps you document the case.</p>
+      <a href="#recovery" class="comp-link" data-i18n="comp.link">How the Recovery Desk helps →</a>
+      <p class="comp-fine" data-i18n="comp.fine">General information, not legal advice. Whether you have a claim depends on your case and your country.</p>
+    </aside>
+  </div>
+</section>
+
 <!-- PRICING -->
 <section class="s band" id="pricing" style="padding-top:0">
   <div class="wrap">
@@ -729,19 +726,19 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
     </div>
     <div class="team">
       <article class="member">
-        <div class="portrait p1" role="img" aria-label="Portrait of Irakli Ninua" data-i18n-aria="aria.p1"></div>
         <div class="txt">
           <span class="rl" data-i18n="team.r1">Founder &amp; CEO</span>
           <h3>Irakli Ninua</h3>
+          <a class="li" href="https://www.linkedin.com/in/iraklininua/" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg><span data-i18n="team.li">LinkedIn profile</span> ↗</a>
           <p data-i18n="team.b1a">Irakli Ninua has spent more than fifteen years where capital moves fastest. He began in investment banking in Switzerland, building valuation models and M&amp;A cases at Rausch Partners and Match-Point, and raising capital for funds and growth companies from Monaco to Kazakhstan. Since 2017 he has worked at the frontier of digital finance: <strong>as co-founder, CFO and head of business development of AnchorFinance in Dubai, as crypto treasurer of an Austrian start-up, and as an adviser on DeFi, digital assets and smart-contract audits</strong>.</p>
           <p data-i18n="team.b1b">His education spans three countries: a bachelor's and a master's in economics from Tbilisi State University and its International School of Economics, a master's in finance from Collegio Carlo Alberto in Turin, and an MBA in Public Governance and Management from MODUL University Vienna. Based in Zurich, he speaks ten languages, has lived in five countries and has travelled to 90. At Vallbruna he leads strategy, product and partnerships.</p>
         </div>
       </article>
-      <article class="member flip">
-        <div class="portrait p2" role="img" aria-label="Portrait of Pavel Skrivanek" data-i18n-aria="aria.p2"></div>
+      <article class="member">
         <div class="txt">
           <span class="rl" data-i18n="team.r2">Co-founder &amp; Chairman</span>
           <h3>Pavel Skrivanek</h3>
+          <a class="li" href="https://www.linkedin.com/in/pavel-skrivanek/" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg><span data-i18n="team.li">LinkedIn profile</span> ↗</a>
           <p data-i18n="team.b2a">Pavel Skrivanek started with nothing but languages. In 1992 he was a young economics graduate earning 4,500 crowns a month, translating for an agency that had stopped paying him. So he went out on his own: <strong>a one-man translation service, launched on a newspaper advert he could not yet afford</strong>. When the bank refused him a loan, he sold his small Prague flat and used the money to open five branches. All five were profitable within months.</p>
           <p data-i18n="team.b2b">Three decades later, Skrivanek is one of the largest language-service groups in Central and Eastern Europe and ranks among the 50 largest language agencies in the world, according to CSA Research. The group operates in more than 15 countries, including the United States, works in over 100 languages and turns over more than half a billion crowns a year. Trained in foreign trade at the Prague University of Economics and Business, he brings Vallbruna the discipline of a founder who built from zero, and a global network for the multilingual work cross-border recovery depends on.</p>
         </div>
