@@ -44,3 +44,9 @@ tr:last-child td { border-bottom: 0; }
 .addr { font-style: normal; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 footer .in { max-width: 760px; margin: 0 auto; padding-block: 28px 40px; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.top nav { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 4px 0; }
+.top .lng { display: inline-flex; gap: 2px; margin-left: 20px; padding: 3px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; }
+.top .lng a { margin: 0; font-family: var(--f-mono); font-size: 12px; font-weight: 600; letter-spacing: .06em; padding: 5px 9px; border-radius: 999px; }
+.top .lng a[aria-current="true"] { background: rgba(255,255,255,.14); color: var(--night-fg); }
+@media (max-width: 480px) { .top nav > a { margin-left: 12px; } .top .lng { margin-left: 10px; } }
+.note { font-size: 14px; color: var(--muted); border-left: 2px solid var(--accent); padding: 2px 0 2px 14px; margin: -12px 0 28px; }
