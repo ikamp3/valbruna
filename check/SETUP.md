@@ -68,3 +68,18 @@ Editor** or the SQL editor (`select email, created_at from auth.users`).
   them for a startup licence or take xonAPI+ (from $9/month).
 - Supabase free pauses a project after 1 week with no activity. Restart with one click in the dashboard.
 - No automatic backups on Supabase free: export the user list now and then.
+
+## Later: switch to Have I Been Pwned (when there is budget)
+
+The free XposedOrNot API is meant for personal and low-volume use, and its terms ask for a licence for
+commercial use. Fine while the site has no outside traffic; before promoting the check, either take
+xonAPI+ (from $9/month), ask XposedOrNot for a free startup licence, or switch to Have I Been Pwned.
+
+The HIBP version is ready in `supabase/functions/breach-check/index.ts` (not used yet). It keeps the HIBP
+key on the server and only checks the signed-in person's own verified address. To switch:
+
+1. Buy an HIBP API key at haveibeenpwned.com/API/Key (paid, from a few dollars a month).
+2. Supabase -> **Edge Functions -> Deploy a new function -> Via editor**, name `breach-check`, paste the
+   file's contents, deploy. Then **Edge Functions -> Secrets**: add `HIBP_API_KEY` with your key.
+3. Ask Claude to point `check.js` at the function, change the footer credit to "Powered by Have I Been
+   Pwned", and update the three privacy policies (HIBP is in Australia, so the transfer section changes).
