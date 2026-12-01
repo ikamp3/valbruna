@@ -115,7 +115,9 @@ window.VB_I18N = {
     "foot.legal": "© 2026 Vallbruna SE, Europäische Aktiengesellschaft (Societas Europaea). Vallbruna ist weder Bank noch Zahlungsdienstleister noch Anwaltskanzlei. Ergebnisse sind eine Entscheidungshilfe, keine Garantie. Fallakten des Recovery Desk bereiten Beweise auf, die Sie, Ihr Rechtsbeistand oder Ihre Bank einreichen; sie stellen keine Rechtsvertretung dar. Die angezeigten Preise sind geplante Preise zum Start. Die Beispielprüfungen auf dieser Seite verwenden fiktive Daten.",
     "aria.home": "Vallbruna Startseite", "aria.menu": "Menü öffnen", "aria.examples": "Beispielprüfungen", "aria.langs": "Sprachen der Fallakte", "aria.p1": "Porträt von Irakli Ninua", "aria.p2": "Porträt von Pavel Skrivanek", "aria.creds": "Qualifikationen",
     "team.c2": "Mitgründer, AnchorFinance",
-    "team.c3": "Digitale Assets seit 2017"
+    "team.c3": "Digitale Assets seit 2017",
+    "foot.terms": "AGB",
+    "foot.privacy": "Datenschutz"
   },
 
   cs: {
@@ -227,7 +229,9 @@ window.VB_I18N = {
     "foot.legal": "© 2026 Vallbruna SE, evropská akciová společnost (Societas Europaea). Vallbruna není banka, poskytovatel platebních služeb ani advokátní kancelář. Verdikty pomáhají s rozhodnutím, nejsou zárukou. Spisy Recovery Desk připravují důkazy, které podáváte vy, váš právní zástupce nebo vaše banka, a nepředstavují právní zastoupení. Uvedené ceny jsou plánované ceny při spuštění. Ukázkové kontroly na této stránce používají smyšlená data.",
     "aria.home": "Vallbruna, úvodní stránka", "aria.menu": "Otevřít menu", "aria.examples": "Ukázkové kontroly", "aria.langs": "Jazyky spisu", "aria.p1": "Portrét Irakliho Ninuy", "aria.p2": "Portrét Pavla Skrivanka", "aria.creds": "Kvalifikace",
     "team.c2": "Spoluzakladatel, AnchorFinance",
-    "team.c3": "Digitální aktiva od roku 2017"
+    "team.c3": "Digitální aktiva od roku 2017",
+    "foot.terms": "Obchodní podmínky",
+    "foot.privacy": "Ochrana soukromí"
   },
 
   /* Live demo: reasons are [title, detail]; their red/amber/green state and the score live in the page script. */
