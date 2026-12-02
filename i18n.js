@@ -117,7 +117,8 @@ window.VB_I18N = {
     "team.c2": "Mitgründer, AnchorFinance",
     "team.c3": "Digitale Assets seit 2017",
     "foot.terms": "AGB",
-    "foot.privacy": "Datenschutz"
+    "foot.privacy": "Datenschutz",
+    "foot.library": "Betrugsbibliothek"
   },
 
   cs: {
@@ -231,7 +232,8 @@ window.VB_I18N = {
     "team.c2": "Spoluzakladatel, AnchorFinance",
     "team.c3": "Digitální aktiva od roku 2017",
     "foot.terms": "Obchodní podmínky",
-    "foot.privacy": "Ochrana soukromí"
+    "foot.privacy": "Ochrana soukromí",
+    "foot.library": "Knihovna podvodů"
   },
 
   /* Live demo: reasons are [title, detail]; their red/amber/green state and the score live in the page script. */

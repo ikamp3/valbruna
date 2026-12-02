@@ -45,3 +45,5 @@ The library has two parts:
 
 In the page's `<head>`, remove `<meta name="robots" content="noindex">`, delete the draft banner, set the
 case count and sources, and add the page to `/scams/index.html`. Then commit and push.
+
+Also add the new page to `sitemap.xml` in the website root.
