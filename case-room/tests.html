@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Case room privacy tests</title>
+<link rel="stylesheet" href="../legal.css">
+</head>
+<body>
+<main class="band"><h1>Privacy tests</h1><p id="sum">Running…</p><ol id="out"></ol></main>
+<script type="module">
+  import { createBackend, PEOPLE } from "./demo-backend.js";
+  const b = await createBackend(), { uid } = b;
+  const P = (n, aal = "aal1") => ({ id: uid(n), aal });
+  const member = P(1), other = P(2), waiting = P(7), stranger = PEOPLE.applicant, host = PEOPLE.host, hostNo2fa = { id: host.id, aal: "aal1" };
+  const rpc = (who, name, args) => b.session(who).rpc(name, args);
+  const results = [];
+  async function t(name, fn) {
+    let error = "";
+    try { await fn(); } catch (e) { error = e.message || String(e); }
+    results.push({ name, ok: !error, error });
+    const li = document.createElement("li"); li.textContent = (error ? "FAIL: " : "OK: ") + name + (error ? " (" + error + ")" : ""); document.getElementById("out").append(li);
+  }
+  function is(x, msg) { if (!x) throw new Error(msg || "unexpected result"); }
+  // The refusal must come for the expected reason, not from a typo in the test.
+  async function refused(fn, why) {
+    let m = null;
+    try { await fn(); } catch (e) { m = String(e.message); }
+    if (m === null) throw new Error("was allowed");
+    if (!why.test(m)) throw new Error("refused for another reason: " + m);
+  }
+  const denied = /permission denied/, notMember = /not a member/, hostOnly = /Only the host/, policy = /row-level security/;
+  const file = (n, kind = "payment") => `${uid(n)}/${kind}-${crypto.randomUUID()}.png`, png = new Blob(["x"], { type: "image/png" });
+  const id = async nick => (await rpc(host, "host_view")).members.find(m => m.nickname === nick).id;
+
+  const tables = ["room", "room_hosts", "room_invites", "room_members", "room_posts", "room_reports", "room_clues"];
+  for (const [label, who] of [["a visitor", null], ["a stranger with an account", stranger], ["a member", member], ["the host", host]])
+    await t(`Tables can't be read or changed directly by ${label}`, async () => {
+      for (const x of tables) {
+        await refused(() => b.as(who, `select * from public.${x}`), denied);
+        await refused(() => b.as(who, `delete from public.${x}`), denied);
+      }
+    });
+  const fns = (await b.as(host, `select p.proname, p.pronargs, n.nspname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public','private')`)).rows;
+  await t("A visitor without an account can't call any room function", async () => {
+    const pub = fns.filter(f => f.nspname === "public"); is(pub.length >= 18, "only " + pub.length + " functions found");
+    for (const f of pub) {
+      const r = await b.as(null, `select has_function_privilege('anon', p.oid, 'execute') as x from pg_proc p where proname = $1`, [f.proname]);
+      is(r.rows.every(q => q.x === false), f.proname + " is open");
+    }
+  });
+  await t("Internal functions can't be called by members", () => refused(() => b.as(member, "select private.new_nickname()"), denied));
+
+  await t("A stranger can't read the room or post", async () => { await refused(() => rpc(stranger, "room_view"), notMember); await refused(() => rpc(stranger, "room_post", { p_body: "hi" }), notMember); });
+  await t("Someone still waiting can't read the room or post", async () => { await refused(() => rpc(waiting, "room_view"), notMember); await refused(() => rpc(waiting, "room_post", { p_body: "hi" }), notMember); });
+  const hostCalls = [["host_view"], ["host_invite"], ["host_post", { p_body: "x" }], ["host_approve_member", { p_member: uid(1), p_proof: "payment" }], ["host_decline_member", { p_member: uid(1) }], ["host_remove_member", { p_member: uid(1) }],
+    ["host_review_post", { p_post: uid(1), p_approve: true }], ["host_close_report", { p_report: uid(1) }], ["host_add_clue", { p_label: "abc", p_members: 2 }], ["host_delete_clue", { p_clue: uid(1) }]];
+  await t("Every host function is in this test", async () => is(fns.filter(f => f.proname.startsWith("host_")).length === hostCalls.length));
+  await t("A member can't use any host function", async () => { for (const [n, a] of hostCalls) await refused(() => rpc(member, n, a), hostOnly); });
+  await t("The host without two-step login can't either", async () => { for (const [n, a] of hostCalls) await refused(() => rpc(hostNo2fa, n, a), hostOnly); });
+
+  await t("Members don't see other people's amounts, ids or files", async () => {
+    const s = JSON.stringify(await rpc(member, "room_view"));
+    is(!/loss_eur|user_id|first_payment|evidence|42000|9200/.test(s)); for (const n of [2, 3, 4, 5, 6, 7]) is(!s.includes(uid(n)), "id leaked");
+  });
+  await t("Total loss is rounded and hidden below 5 members", async () => {
+    is((await rpc(member, "room_view")).stats.loss === 110000, "wrong total");
+    await rpc(host, "host_remove_member", { p_member: await id("Gentle Willow") }); is((await rpc(member, "room_view")).stats.loss !== null);
+    await rpc(host, "host_remove_member", { p_member: await id("Northern Lynx") }); is((await rpc(member, "room_view")).stats.loss === null);
+  });
+  await t("A removed member loses access, and their posts disappear", async () => { await refused(() => rpc(P(5), "room_view"), notMember); is(!(await rpc(member, "room_view")).posts.some(p => p.nickname === "Northern Lynx")); });
+  await t("A removed member can't leave and join again", async () => {
+    await rpc(P(5), "room_leave"); const code = await rpc(host, "host_invite");
+    await refused(() => rpc(P(5), "room_join", { p_code: code, p_country: "CZ", p_first_payment: "2026-01", p_loss_eur: 1, p_bank: false, p_police: false, p_rules: true }), /already asked/);
+  });
+
+  await t("A new post stays hidden until the host approves it", async () => {
+    await rpc(member, "room_post", { p_body: "Test post one" }); const sees = async w => (await rpc(w, "room_view")).posts.some(p => p.body === "Test post one");
+    is(await sees(member)); is(!(await sees(other)), "visible too early");
+    const p = (await rpc(host, "host_view")).waiting.find(p => p.body === "Test post one"); await rpc(host, "host_review_post", { p_post: p.id, p_approve: true }); is(await sees(other));
+  });
+  await t("Links, emails, phone, account and wallet numbers are refused", async () => {
+    for (const x of ["see https://a.example", "go to recover-funds.com now", "mail me a@b.example", "call +420 601 234 567", "call 0660/123-45-67", "CZ65 0800 0000 1920 0014 5399", "0x52908400098527886E0F7030069857D2E4169EE7", "t.me/helper"])
+      await refused(() => rpc(member, "room_post", { p_body: x }), /not allowed|looks like/);
+  });
+  await t("Normal sentences with dates and amounts are accepted", async () => { for (const x of ["I paid 12,500 EUR on 3.5.2026.", "On 14 June he asked for 250 000 CZK. I said no."]) await rpc(other, "room_post", { p_body: x }); });
+  await t("At most 5 posts can wait at once", async () => { for (let i = 0; i < 5; i++) await rpc(member, "room_post", { p_body: "more " + i }); await refused(() => rpc(member, "room_post", { p_body: "x" }), /5 posts/); });
+
+  const join = (w, c, x = {}) => rpc(w, "room_join", { p_code: c, p_country: "CZ", p_first_payment: "2026-01", p_loss_eur: 5000, p_bank: false, p_police: false, p_rules: true, ...x });
+  await t("Joining needs a valid code and the accepted rules", async () => { await refused(() => join(stranger, "guess"), /not valid/); await refused(() => join(stranger, "guess", { p_rules: false }), /rules/); });
+  await t("A stranger can't upload files", () => refused(() => b.session(stranger).upload(file(50), png), policy));
+  let code;
+  await t("A code works once, and the person starts as waiting", async () => {
+    code = await rpc(host, "host_invite"); await join(stranger, code); is((await rpc(stranger, "room_me")).status === "waiting");
+    await refused(() => join(hostNo2fa, code), /not valid/);
+  });
+
+  const mine = file(1), w = file(50);
+  await t("People in the room or waiting can upload to their own folder only", async () => {
+    await b.session(member).upload(mine, png); await b.session(stranger).upload(w, png);
+    await refused(() => b.session(member).upload(file(2), png), policy); await refused(() => b.session(member).upload(uid(1) + "/my-real-name.png", png), policy);
+  });
+  await t("Another member can't open or delete the file, or list files", async () => {
+    await refused(() => b.session(other).open(mine), /can't open/); await refused(() => b.session(other).remove([mine]), /could not be deleted/);
+    is((await b.as(other, "select * from storage.objects")).rows.length === 0); is((await b.as(null, "select * from storage.objects")).rows.length === 0);
+  });
+  await t("The owner and the host can open it; the host without two-step login can't", async () => { await b.session(member).open(mine); await b.session(host).open(mine); await refused(() => b.session(hostNo2fa).open(mine), /can't open/); });
+  await t("The limit is 10 files per person", async () => { for (let i = 0; i < 9; i++) await b.session(member).upload(file(1), png); await refused(() => b.session(member).upload(file(1), png), policy); });
+  await t("Nobody's record is deleted while their files are still stored", async () => {
+    await refused(() => rpc(stranger, "room_leave"), /still stored/); const m = (await rpc(host, "host_view")).members.find(m => m.files.some(f => f.path === w)); await refused(() => rpc(host, "host_decline_member", { p_member: m.id }), /still stored/);
+  });
+  await t("Leaving removes the person's details and posts", async () => {
+    const files = (await rpc(member, "room_me")).files.map(f => f.path); await b.session(member).remove(files); await rpc(member, "room_leave");
+    is((await rpc(member, "room_me")).status === null); is(!(await rpc(other, "room_view")).posts.some(p => p.nickname === "Blue Heron")); await refused(() => rpc(member, "room_view"), notMember);
+  });
+
+  const bad = results.filter(r => !r.ok).length;
+  document.getElementById("sum").textContent = `${results.length - bad} of ${results.length} passed`;
+  window.testResults = results;
+</script>
+</body>
+</html>
