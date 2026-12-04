@@ -121,6 +121,13 @@ function ask(me) {
 }
 
 const title = r => ({ likely_scam: "This is probably a scam", suspicious: "Be careful: there are warning signs", no_signs_found: "We found no clear warning signs", not_enough_information: "We can't tell from this" })[r.verdict];
+const day = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+function lookup(f) {
+  const w = f.warning, age = f.days == null ? null : f.days < 60 ? f.days + " days" : f.days < 730 ? Math.floor(f.days / 30.4) + " months" : Math.floor(f.days / 365.25) + " years";
+  return h("li", null, h("b", null, f.address),
+    w && h("p", { class: "warned" }, (w.exact ? "Official warning" : "Official warning about another address of " + f.domain) + " from " + w.authority + ", " + day(w.date) + ". ", /^https:\/\//.test(w.url) && h("a", { href: w.url, target: "_blank", rel: "noopener noreferrer" }, "See the source")),
+    h("p", null, f.shared ? "Anyone can get an address there, so its age says nothing." : age ? `The domain was registered on ${day(f.registered)}. It was ${age} old at the time of this check.` + (f.days < 180 ? " Be careful if they claim to be an established company." : "") : "We couldn't find out how old the domain is."));
+}
 function answer(r) {
   const bad = r.verdict === "likely_scam", mid = r.verdict === "suspicious";
   return h("div", null,
@@ -132,6 +139,8 @@ function answer(r) {
     r.next_steps.length ? card("What to do now", list(r.next_steps, "ol")) : null,
     r.scheme ? card("It matches a known scam", h("p", null, h("a", { href: "../scams/" + encodeURIComponent(r.scheme.slug) + "/" }, r.scheme.title)), h("p", null, r.why_it_matches)) : card("No known scam matches", h("p", null, "It doesn't fit a scam in our library. New scams appear all the time, so go by the signs below.")),
     r.signs.length ? card("What we noticed", h("ul", { class: "blocks" }, r.signs.map(s => h("li", null, h("b", null, s.evidence), h("p", null, s.why))))) : null,
+    r.lookups && r.lookups.length ? card("What we looked up", h("ul", { class: "blocks" }, r.lookups.map(lookup)),
+      h("p", { class: "hint" }, (r.lookups.every(f => f.searched) ? "We searched the blacklist of the French financial regulator AMF (open data, data.gouv.fr) and single warnings from other regulators." : "We couldn't search the regulators' warning lists this time.") + " No warning doesn't mean that an address is safe, and an old domain isn't proof either.")) : null,
     r.missing.length ? card("What we couldn't see", list(r.missing)) : null);
 }
 const again = () => h("p", null, h("button", { type: "button", class: "btn", onclick: () => home() }, "Check something else"));

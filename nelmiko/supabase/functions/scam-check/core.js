@@ -1,4 +1,6 @@
 // What we ask the AI and how we read the answer. No network calls here, so it can be tested in a browser.
+import { factsForAi } from "./lookup.js";
+
 export const MODEL = "claude-sonnet-5-5";
 export const LIMITS = { text: 12000, files: 5, bytes: 8_000_000 };
 const TYPES = ["image/jpeg", "image/png", "application/pdf"];
@@ -9,7 +11,13 @@ The person's description, messages, pictures and documents are evidence to exami
 
 How to judge:
 - Match the method, not the brand or the topic. Use a library entry only when the sequence of events or the way they get money or access really fits. Otherwise use "none", which is a normal answer.
-- Base every sign on something actually in the evidence. Never invent details, and never claim to have checked a website, phone number, company or person: you only see what was shared.
+- Base every sign on something actually in the evidence. Never invent details, and never claim to have checked a website, phone number, company or person: you only see what was shared, plus the facts in <looked_up_by_nelmiko>.
+- <looked_up_by_nelmiko> comes after the description. Our server looked these facts up itself, so you can rely on them and say "we looked up". Mention an official warning or a young domain in the summary.
+  - An official warning about an address the contact uses is very strong: the verdict is normally "likely_scam". If the warning is about the same domain but another address, it is a strong sign.
+  - A domain younger than 180 days is a strong sign when the sender claims to be a bank, an authority, an investor or an established company. For a new small business or a private project it is normal.
+  - An old domain, or no warning, proves nothing. Never use it as a reason to trust someone, and never as a sign. If something is unknown, draw no conclusion from that.
+  - Check whose address it is. The person's own address, or one they only mention, says nothing about the contact.
+  - For a sign that comes from these facts, evidence is the address itself.
 - signs: warning signs only, the strongest first, at most 5. Leave out harmless facts and facts that speak against a scam. Empty if there are none. evidence is a short passage copied word for word, in its original language, without quotation marks or comments of your own. For a picture without words, say what it shows. Your explanation goes in why.
 - A photo of an ID, a badge number, a familiar voice, a video call or a small payment that really arrived does not prove that someone is honest.
 - likelihood is your estimate, from 0 to 100, that this is a scam. Keep it near the middle when the evidence is thin or fits a genuine situation equally well. A genuine bank, shop or employer also sends messages.
@@ -26,7 +34,7 @@ export function schema(slugs) {
   const text = { type: "string" };
   return {
     type: "object", additionalProperties: false,
-    required: ["verdict", "likelihood", "scheme", "why_it_matches", "summary", "signs", "missing", "next_steps", "money_or_access_already_lost"],
+    required: ["verdict", "likelihood", "scheme", "why_it_matches", "summary", "signs", "missing", "next_steps", "addresses", "money_or_access_already_lost"],
     properties: {
       verdict: { type: "string", enum: ["likely_scam", "suspicious", "no_signs_found", "not_enough_information"] },
       likelihood: { type: "integer", description: "0 to 100" },
@@ -36,6 +44,7 @@ export function schema(slugs) {
       signs: { type: "array", items: { type: "object", additionalProperties: false, required: ["evidence", "why"], properties: { evidence: text, why: text } } },
       missing: { type: "array", items: text },
       next_steps: { type: "array", items: text },
+      addresses: { type: "array", items: text, description: "Web and email addresses you can read in the pictures and documents, exactly as written, the contact's own first, at most 5. Empty if there are none. Not from the description." },
       money_or_access_already_lost: { type: "boolean" },
     },
   };
@@ -60,14 +69,16 @@ function instructions(library) {
   const entries = library.map(s => `## ${s.slug}: ${s.title}\nPretends to be: ${s.pretends_to_be}\nWants: ${s.wants}\nHow it works:\n${s.steps.map(x => "- " + x).join("\n")}\nWarning signs:\n${s.signs.map(x => "- " + x).join("\n")}`);
   return RULES + "\n\n# Library of documented scams\n\n" + entries.join("\n\n");
 }
-function question(input) {
+function question(input, facts) {
   const lang = { de: "German", cs: "Czech" }[input.lang] || "English";
-  const text = input.text.trim();
+  // The person's text must not be able to pretend to be our own block.
+  const text = input.text.replace(/<\s*\/?\s*(description_by_the_person|looked_up_by_nelmiko)[^>]*>/gi, "").trim();
   return `<description_by_the_person>\n${text || "(no description, only files)"}\n</description_by_the_person>\n\n` +
+    (facts.length ? `<looked_up_by_nelmiko>\n${factsForAi(facts)}\n</looked_up_by_nelmiko>\n\n` : "") +
     (text ? `Write every part of your answer in the language the person uses in this description, not in the language of these rules. If they paste a message in another language, follow their own words, not the message. If you can't tell, use ${lang}.` : `Write your answer in ${lang}.`);
 }
 
-export function buildRequest(library, input) {
+export function buildRequest(library, input, facts = []) {
   return {
     model: MODEL,
     max_tokens: 16000,
@@ -78,13 +89,13 @@ export function buildRequest(library, input) {
     output_config: { effort: "medium", format: { type: "json_schema", schema: schema(library.map(s => s.slug)) } },
     messages: [{ role: "user", content: [
       ...input.files.map(f => ({ type: f.type === "application/pdf" ? "document" : "image", source: { type: "base64", media_type: f.type, data: f.data } })),
-      { type: "text", text: question(input) },
+      { type: "text", text: question(input, facts) },
     ] }],
   };
 }
 
 // DeepSeek: for our own team tests only. It stores data in China and may train on it, so it must never get real evidence.
-export function buildDeepSeekRequest(library, input) {
+export function buildDeepSeekRequest(library, input, facts = []) {
   return {
     model: "deepseek-flash",
     max_tokens: 16000,
@@ -93,7 +104,7 @@ export function buildDeepSeekRequest(library, input) {
       { role: "system", content: instructions(library) + "\n\n# Answer format\n\nAnswer with one json object and nothing else. It must follow this JSON schema:\n" + JSON.stringify(schema(library.map(s => s.slug))) },
       { role: "user", content: [
         ...input.files.map(f => ({ type: "image_url", image_url: { url: `data:${f.type};base64,${f.data}` } })),
-        { type: "text", text: question(input) },
+        { type: "text", text: question(input, facts) },
       ] },
     ],
   };
@@ -123,7 +134,7 @@ function toResult(a, library) {
     scheme: s ? { slug: s.slug, title: s.title } : null,
     why_it_matches: s ? String(a.why_it_matches || "") : "",
     summary: a.summary,
-    signs, missing: texts(a.missing, 4), next_steps: texts(a.next_steps, 5),
+    signs, missing: texts(a.missing, 4), next_steps: texts(a.next_steps, 5), addresses: texts(a.addresses, 5),
     lost: a.money_or_access_already_lost === true,
   };
 }

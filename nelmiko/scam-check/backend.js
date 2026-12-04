@@ -32,6 +32,7 @@ const EXAMPLE = {
     { evidence: "“we can sign in Amsterdam on Friday”", why: "A short deadline leaves you no time to check who they are." }
   ],
   missing: ["What is the full legal name of the fund?", "Did you find them, or did they contact you first?"],
+  lookups: [{ address: "info@invented-fund.example", domain: "invented-fund.example", shared: false, registered: "2026-10-20", days: 45, warning: null, searched: true }],
   next_steps: ["Don't fund or open a wallet for them.", "Look up the fund in an official company register yourself, not through their links.", "Ask for a normal bank transfer and offer nothing up front.", "Keep all messages and report the contact to the police."],
   lost: false
 };
@@ -62,6 +63,8 @@ export async function localAiBackend() {
   const on = await fetch("/local-ai").then(r => r.ok ? r.json() : null).catch(() => null);
   if (!on || !on.ready) return null;
   const { buildDeepSeekRequest, readDeepSeek, problemWith } = await import("../supabase/functions/scam-check/core.js");
+  const { checkWithLookup, makeLookup } = await import("../supabase/functions/scam-check/lookup.js");
+  const look = makeLookup({ get: (u, o) => fetch(/^https:/.test(u) ? "/registry?url=" + encodeURIComponent(u) : u, o), ownUrl: "../scams/warnings.json", amfUrl: "/amf-list" });
   const library = await (await fetch("../scams/library.json")).json(), me = testBackend();
   let checks = [], n = 0;
   return { ...me, localAi: true,
@@ -72,10 +75,13 @@ export async function localAiBackend() {
       const problem = problemWith(input);
       if (problem) throw new Error(problem);
       if (input.files.some(f => f.type === "application/pdf")) throw new Error("DeepSeek can only read pictures, not PDF files. Use a screenshot.");
-      const r = await fetch("/local-ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(buildDeepSeekRequest(library, input)) });
-      const reply = await r.json();
-      if (!r.ok) throw new Error(reply.error);
-      const result = readDeepSeek(reply, library);
+      const ask = async facts => {
+        const r = await fetch("/local-ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(buildDeepSeekRequest(library, input, facts)) });
+        const reply = await r.json();
+        if (!r.ok) throw new Error(reply.error);
+        return readDeepSeek(reply, library);
+      };
+      const result = await checkWithLookup(input, ask, look);
       checks = [{ id: "ai" + ++n, at: new Date().toISOString(), result }, ...checks];
       return result;
     }

@@ -5,6 +5,7 @@
 import Anthropic from "npm:@anthropic-ai/sdk@1.17.0";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { buildDeepSeekRequest, buildRequest, problemWith, readAnswer, readDeepSeek } from "./core.js";
+import { checkWithLookup, makeLookup } from "./lookup.js";
 
 const SITE = Deno.env.get("SITE_URL") ?? "https://nelmiko.com";
 const CORS = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -13,16 +14,18 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 const TEAM = Deno.env.get("AI_PROVIDER") === "deepseek";
 const TEAM_EMAILS = (Deno.env.get("TEST_EMAILS") ?? "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
 
-async function ask(lib: any[], input: any) {
+const look = makeLookup({ get: fetch, ownUrl: SITE + "/scams/warnings.json" });
+
+async function ask(lib: any[], input: any, facts: any[]) {
   if (!TEAM) {
-    const claude = new Anthropic({ timeout: 100_000, maxRetries: 1 });
-    return readAnswer(await claude.beta.messages.create(buildRequest(lib, input) as any) as any, lib);
+    const claude = new Anthropic({ timeout: 60_000, maxRetries: 1 });
+    return readAnswer(await claude.beta.messages.create(buildRequest(lib, input, facts) as any) as any, lib);
   }
   const r = await fetch("https://api.deepseek.com/chat/completions", {
     method: "POST",
     headers: { Authorization: "Bearer " + Deno.env.get("DEEPSEEK_API_KEY"), "Content-Type": "application/json" },
-    body: JSON.stringify(buildDeepSeekRequest(lib, input)),
-    signal: AbortSignal.timeout(100_000),
+    body: JSON.stringify(buildDeepSeekRequest(lib, input, facts)),
+    signal: AbortSignal.timeout(60_000),
   });
   if (!r.ok) throw new Error("DeepSeek " + r.status);
   return readDeepSeek(await r.json(), lib);
@@ -64,7 +67,7 @@ Deno.serve(async (req) => {
 
   try {
     const lib = await getLibrary();
-    const result = await ask(lib, input);
+    const result = await checkWithLookup(input, (facts: any[]) => ask(lib, input, facts), look);
     const saved = await admin.rpc("check_finish", { p_check: start.data, p_result: result });
     if (saved.error) throw saved.error;
     return json({ result });

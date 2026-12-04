@@ -19,6 +19,17 @@ the same example. `tests.html` checks the payment and credit rules; every line m
 7. **Try it with about 30 real examples,** including honest messages from banks and shops. Count the wrong answers.
 8. In `config.js` set `open: true` and the same price as in Stripe. Remove `noindex` from `index.html`.
 
+## Looking up addresses
+
+`lookup.js` finds web and email addresses, asks the official domain registry how old the domain is, and searches warnings:
+
+- **France (AMF):** the official blacklist from data.gouv.fr, open licence, loaded automatically twice a day. The page names the source.
+- **By hand:** `scams/warnings.json`. Add only an address that a regulator names on its own page, with the date and the link.
+- **I-SCAN (IOSCO), worldwide warnings:** not connected. It needs an agreement signed by Vallbruna SE and an access key:
+  https://www.iosco.org/i-scan/api-access/ . Read the terms on paid use, storing and showing the warnings first.
+
+Some registries (.de, .eu, .lu, .at, .ch and others) don't publish the age this way. The page then says it couldn't find out.
+
 ## Promo codes
 
 Create them in Stripe, not here: Product catalog -> Coupons -> New. Choose the discount, then add a promotion code.
@@ -42,7 +53,7 @@ policy doesn't cover it. The public page can't reach this test.
    - `DEEPSEEK_API_KEY` = your key
    - `TEST_EMAILS` = the addresses that may test, separated by commas
 4. Supabase -> Edge Functions -> Deploy a new function -> Via Editor. Name: `scam-check`. Put `index.ts` there and add a second
-   file `core.js`, both from `supabase/functions/scam-check/`.
+   file `core.js` and a third, `lookup.js`, all from `supabase/functions/scam-check/`.
 5. Open `nelmiko.com/scam-check/?team=1`, sign in with a listed address and try it.
 
 To switch to Claude later, change `AI_PROVIDER` to `claude` and add `ANTHROPIC_API_KEY`. The team page then stops working.
