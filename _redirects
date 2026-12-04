@@ -1,2 +1,21 @@
-/check/* /scam-check/ 301
-/check /scam-check/ 301
+# Everything for people lives on nelmiko.com. Each old address forwards to the same page there.
+/scams https://nelmiko.com/scams/ 301
+/scams/* https://nelmiko.com/scams/:splat 301
+/scam-check https://nelmiko.com/scam-check/ 301
+/scam-check/* https://nelmiko.com/scam-check/:splat 301
+/scammed https://nelmiko.com/scammed/ 301
+/scammed/* https://nelmiko.com/scammed/:splat 301
+/case-room https://nelmiko.com/case-room/ 301
+/case-room/* https://nelmiko.com/case-room/:splat 301
+/terms https://nelmiko.com/terms/ 301
+/terms/* https://nelmiko.com/terms/:splat 301
+/privacy https://nelmiko.com/privacy/ 301
+/privacy/* https://nelmiko.com/privacy/:splat 301
+/de https://nelmiko.com/de/ 301
+/de/* https://nelmiko.com/de/:splat 301
+/cs https://nelmiko.com/cs/ 301
+/cs/* https://nelmiko.com/cs/:splat 301
+/check https://nelmiko.com/scam-check/ 301
+/check/* https://nelmiko.com/scam-check/ 301
+/nelmiko https://nelmiko.com/ 301
+/nelmiko/* https://nelmiko.com/:splat 301
