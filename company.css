@@ -1,0 +1,28 @@
+/* Company page. Loaded after legal.css, which supplies colours, type and header. */
+main { max-width: none; padding: 0; }
+.wrap { max-width: 1080px; margin: 0 auto; }
+section { padding-block: clamp(56px, 9vw, 104px); }
+section + section { border-top: 1px solid var(--line); }
+.top .in, footer .in { max-width: 1080px; }
+.hero { background: linear-gradient(rgba(11,19,23,.55), rgba(11,19,23,.78)), url(img/ridge-night.jpg) center / cover, var(--night); color: var(--night-fg); padding-block: clamp(88px, 15vw, 176px); }
+.hero .eyebrow { color: var(--night-fg); }
+.hero h1 { font-size: clamp(42px, 7.2vw, 84px); max-width: 13ch; }
+.lead { font-size: clamp(18px, 2vw, 21px); line-height: 1.5; max-width: 56ch; margin: 0 0 28px; }
+.big { font-size: clamp(32px, 4.6vw, 54px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; margin: 10px 0 18px; max-width: 22ch; text-wrap: balance; }
+.big em { font-family: var(--f-serif); font-weight: 400; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; max-width: none; }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 22px; border-radius: 999px; border: 1px solid rgba(255,255,255,.45); color: var(--night-fg); font-weight: 600; text-decoration: none; }
+.btn.solid { background: #fff; border-color: #fff; color: #0B1317; }
+.btn.blue { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { .btn.blue { color: #0B1317; } }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+.card { display: grid; gap: 6px; align-content: start; padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); text-decoration: none; }
+.card:hover { border-color: var(--accent); } .card b { font-size: 19px; font-weight: 600; } .card span { color: var(--muted); }
+.people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 40px clamp(32px, 6vw, 72px); margin-top: 40px; }
+.people article { border-top: 1px solid var(--line); padding-top: 20px; } .people .eyebrow { margin: 0; color: var(--accent); }
+.people h3 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 500; letter-spacing: -0.025em; margin: 6px 0; }
+.li { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; text-decoration: none; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 40px; align-items: start; }
+.addr p { margin: 10px 0 0; }
+[id] { scroll-margin-top: 16px; }
+@media (max-width: 680px) { .top nav .wide { display: none; } }

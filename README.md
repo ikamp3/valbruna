@@ -1,9 +1,7 @@
-# Vallbruna website
+# Vallbruna and Nelmiko websites
 
-Marketing site for Vallbruna SE, in English, German and Czech.
+- **This folder: vallbruna.com**, the company page of Vallbruna SE in English, German and Czech (`index.html`, `company.js`, `company.css`).
+  `_redirects` forwards every old product address to nelmiko.com.
+- **`nelmiko/`: nelmiko.com**, the product: homepage, scam check, scam library, case room test, terms and privacy.
 
-- `index.html` is the whole page (styles and script inline). English text lives in the markup.
-- `i18n.js` holds the German (`de`) and Czech (`cs`) translations, keyed by each element's `data-i18n` attribute, plus the translated report examples.
-- `img/` holds the photography.
-
-Open a language directly with `#en`, `#de` or `#cs` at the end of the URL. Otherwise the page uses the visitor's last choice, then their browser language.
+Both are published by Cloudflare Pages from the branch `main`, as two separate projects. The Nelmiko project uses `nelmiko` as its output folder.
