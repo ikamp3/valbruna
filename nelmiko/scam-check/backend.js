@@ -56,3 +56,28 @@ export function testBackend() {
     }
   };
 }
+
+// On the developer's own computer: real answers from DeepSeek through research/checker/server.py. Never available online.
+export async function localAiBackend() {
+  const on = await fetch("/local-ai").then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!on || !on.ready) return null;
+  const { buildDeepSeekRequest, readDeepSeek, problemWith } = await import("../supabase/functions/scam-check/core.js");
+  const library = await (await fetch("../scams/library.json")).json(), me = testBackend();
+  let checks = [], n = 0;
+  return { ...me, localAi: true,
+    mine: async () => ({ balance: (await me.mine()).balance, checks }),
+    remove: async id => { checks = checks.filter(c => c.id !== id); },
+    deleteMe: async () => { checks = []; await me.deleteMe(); },
+    check: async input => {
+      const problem = problemWith(input);
+      if (problem) throw new Error(problem);
+      if (input.files.some(f => f.type === "application/pdf")) throw new Error("DeepSeek can only read pictures, not PDF files. Use a screenshot.");
+      const r = await fetch("/local-ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(buildDeepSeekRequest(library, input)) });
+      const reply = await r.json();
+      if (!r.ok) throw new Error(reply.error);
+      const result = readDeepSeek(reply, library);
+      checks = [{ id: "ai" + ++n, at: new Date().toISOString(), result }, ...checks];
+      return result;
+    }
+  };
+}

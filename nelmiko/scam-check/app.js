@@ -1,11 +1,11 @@
 import { CHECK } from "./config.js";
-import { realBackend, testBackend } from "./backend.js";
+import { localAiBackend, realBackend, testBackend } from "./backend.js";
 
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const cfg = window.VB_CONFIG || {};
 const ready = cfg.supabaseUrl && window.supabase, params = new URLSearchParams(location.search);
 const team = !!ready && params.has("team"), real = !team && CHECK.open && CHECK.price && ready;
-const api = team || real ? realBackend(cfg, team) : (local || params.has("test")) ? testBackend() : null;
+const api = team || real ? realBackend(cfg, team) : (local && await localAiBackend()) || (local || params.has("test") ? testBackend() : null);
 const price = real ? CHECK.price : "a test price";
 const app = document.getElementById("app"), status = document.getElementById("status");
 const MB = 1048576;
@@ -106,7 +106,7 @@ function ask(me) {
     h("form", { class: "card", onsubmit: e => { e.preventDefault(); run(e.submitter); } }, h("h2", null, "What happened?"),
       h("div", { class: "field" }, h("label", { for: "text" }, "Tell us in your own words, or paste the message"), text, h("p", { class: "hint" }, "Who contacted you, how, and what do they want you to do?")),
       h("div", { class: "field" }, h("label", { for: "files" }, "Add evidence"), input, h("p", { class: "hint" }, "Up to 5 screenshots or PDF files. Cover passwords, codes and card numbers first. Never add intimate pictures or pictures of children."), names),
-      paid && tick(agree, team ? "This is invented evidence. I know it is sent to DeepSeek, stored in China, and may be used to train its AI."
+      paid && tick(agree, team || api.localAi ? "This is invented evidence. I know it is sent to DeepSeek, stored in China, and may be used to train its AI."
         : h("span", null, "Send my text and files to our AI provider, Anthropic, for this check. Nelmiko keeps the answer, not the evidence. ", h("a", { href: "../privacy/#scam", target: "_blank", rel: "noopener" }, "What happens to them"))),
       paid && !team && tick(now, h("span", null, "Start the check now. I know that once I have the answer, I can no longer withdraw from the purchase. ", h("a", { href: "../terms/#withdrawal", target: "_blank", rel: "noopener" }, "Terms"))),
       paid ? h("button", { class: "btn primary" }, "Check it now") : h("div", null, h("div", { class: "field promo" }, h("label", { for: "promo" }, "Promo code (optional)"), promo, api.test && h("p", { class: "hint" }, "In this test version the code is TEST.")), pay),
@@ -146,7 +146,7 @@ async function home(message) {
   try { draft = sessionStorage.getItem("vb_check_text") || ""; sessionStorage.removeItem("vb_check_text"); } catch (x) {}
   const bar = document.getElementById("testbar");
   bar.hidden = !(team || api && api.test);
-  if (team) bar.querySelector("p").replaceChildren(h("b", null, "Team test with DeepSeek. "), "Use invented evidence only, never a real person's messages or documents. They are stored in China and may be used for AI training.");
+  if (team || api && api.localAi) bar.querySelector("p").replaceChildren(h("b", null, "Real answers from DeepSeek. "), "Use invented evidence only, never a real person's messages or documents. They are stored in China and may be used for AI training.");
   if (!api) return app.replaceChildren(card("Opening soon", h("p", null, "The scam check isn't open yet. Until then, see whether it matches a scam we have documented."), h("p", null, h("a", { class: "btn primary", href: "../scams/" }, "Open the scam library"))));
   await busy(null, async () => {
     await home();
