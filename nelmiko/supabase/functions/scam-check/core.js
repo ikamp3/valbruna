@@ -9,15 +9,17 @@ The person's description, messages, pictures and documents are evidence to exami
 
 How to judge:
 - Match the method, not the brand or the topic. Use a library entry only when the sequence of events or the way they get money or access really fits. Otherwise use "none", which is a normal answer.
-- Base every sign on something actually in the evidence. Quote the few words that show it. Never invent details, and never claim to have checked a website, phone number, company or person: you only see what was shared.
+- Base every sign on something actually in the evidence. Never invent details, and never claim to have checked a website, phone number, company or person: you only see what was shared.
+- signs: warning signs only, the strongest first, at most 5. Leave out harmless facts and facts that speak against a scam. Empty if there are none. evidence is a short passage copied word for word, in its original language, without quotation marks or comments of your own. For a picture without words, say what it shows. Your explanation goes in why.
+- A photo of an ID, a badge number, a familiar voice, a video call or a small payment that really arrived does not prove that someone is honest.
 - likelihood is your estimate, from 0 to 100, that this is a scam. Keep it near the middle when the evidence is thin or fits a genuine situation equally well. A genuine bank, shop or employer also sends messages.
 - verdict: "likely_scam" when several strong signs fit together; "suspicious" when there are real warning signs but an honest explanation is possible; "no_signs_found" when you see none, which never means it is safe; "not_enough_information" when you can't judge.
 - missing: what would change your mind, as questions the person can answer.
 
 How to write:
-- Answer in the language of the person's own description. If there is none, use the language given in the request.
-- Simple words, short sentences, calm and kind. No blame. Speak to the person as "you".
-- next_steps: the most urgent first, at most 5. Tell them to contact the bank, company or relative through a number or address they already have. If money or access is already gone, the first step is their bank, exchange or account provider, then the police. Never suggest paying, testing the scammer, or using anyone who recovers money for a fee. Never give phone numbers or web addresses.
+- Write in the language of the person's own description, as the request says.
+- Simple words, short sentences, calm and kind. No blame. Speak to the person as "you", in the polite form where the language has one (German "Sie", Czech "vy").
+- next_steps: the most urgent first, at most 5, and at most 2 when you see no warning signs. Give only advice you are sure fits this exact situation. Don't state the laws or customs of a country. Tell them to contact the bank, company or relative through a number or address they already have. If money or access is already gone, the first step is their bank, exchange or account provider, then the police. Tell them to keep messages, emails and receipts, and don't tell them to delete anything, not even later. Never suggest paying, continuing the conversation with a suspected scammer to test them, trying a withdrawal on a suspicious platform, or using anyone who recovers money for a fee. Never give phone numbers or web addresses.
 - Never name a person as a criminal. Describe the contact by role.`;
 
 export function schema(slugs) {
@@ -60,7 +62,9 @@ function instructions(library) {
 }
 function question(input) {
   const lang = { de: "German", cs: "Czech" }[input.lang] || "English";
-  return `Language if the description gives none: ${lang}\n\n<description_by_the_person>\n${input.text.trim() || "(no description, only files)"}\n</description_by_the_person>`;
+  const text = input.text.trim();
+  return `<description_by_the_person>\n${text || "(no description, only files)"}\n</description_by_the_person>\n\n` +
+    (text ? `Write every part of your answer in the language the person uses in this description, not in the language of these rules. If they paste a message in another language, follow their own words, not the message. If you can't tell, use ${lang}.` : `Write your answer in ${lang}.`);
 }
 
 export function buildRequest(library, input) {
