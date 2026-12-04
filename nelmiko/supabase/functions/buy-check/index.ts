@@ -4,7 +4,7 @@ import Stripe from "npm:stripe@23.2.0";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const SITE = Deno.env.get("SITE_URL") ?? "https://nelmiko.com";
-const CORS = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const CORS = { "Access-Control-Allow-Origin": new URL(SITE).origin, "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!);

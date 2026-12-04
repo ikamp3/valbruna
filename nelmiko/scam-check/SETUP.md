@@ -1,5 +1,19 @@
 # Scam check: how to open it
 
+## Free launch (decided 4 Dec 2026): no Stripe needed
+
+1. nelmiko.com is online (see NELMIKO-SETUP.md).
+2. **Anthropic:** account at platform.claude.com, about $20 credit, monthly spending limit, one key.
+3. **Supabase -> SQL Editor:** run `supabase/scam_checks.sql`.
+4. **Supabase -> Edge Functions -> Secrets:** `ANTHROPIC_API_KEY`, `FREE_PER_PERSON` = `3`, `FREE_PER_DAY` = `100`.
+   Never set `AI_PROVIDER` to `deepseek` for the public: real people's evidence may not go there.
+5. **Supabase -> Edge Functions:** deploy `scam-check` with `index.ts`, `core.js` and `lookup.js`.
+6. Run the test examples with Claude, then set `open: true` in `config.js` and remove `noindex` from `index.html`.
+
+To stop the free checks at once, delete the secret `FREE_PER_DAY`. The steps below are for paid checks, later.
+
+## Paid checks
+
 The page is in test mode until all of this is done. In test mode nothing is sent or charged and the answer is always
 the same example. `tests.html` checks the payment and credit rules; every line must say OK.
 

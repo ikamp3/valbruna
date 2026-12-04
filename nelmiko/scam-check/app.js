@@ -4,8 +4,9 @@ import { localAiBackend, realBackend, testBackend } from "./backend.js";
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const cfg = window.VB_CONFIG || {};
 const ready = cfg.supabaseUrl && window.supabase, params = new URLSearchParams(location.search);
-const team = !!ready && params.has("team"), real = !team && CHECK.open && CHECK.price && ready;
-const api = team || real ? realBackend(cfg, team) : (local && await localAiBackend()) || (local || params.has("test") ? testBackend() : null);
+const team = !!ready && params.has("team"), real = !team && CHECK.open && (CHECK.free || CHECK.price) && ready;
+const api = team || real ? realBackend(cfg, team) : (local && await localAiBackend()) || (local || params.has("test") ? testBackend(CHECK.free) : null);
+const free = CHECK.free && !team;
 const price = real ? CHECK.price : "a test price";
 const app = document.getElementById("app"), status = document.getElementById("status");
 const MB = 1048576;
@@ -85,13 +86,13 @@ function ask(me) {
   const run = btn => busy(btn, async () => {
     ready();
     if (!agree.checked) throw new Error("Please tick the box, so we may send your evidence for this check.");
-    if (!team && !now.checked) throw new Error("Please confirm that the check should start now.");
+    if (!team && !free && !now.checked) throw new Error("Please confirm that the check should start now.");
     const old = btn.textContent; btn.textContent = "Checking, up to a minute…";
     try { last = await api.check({ text: text.value, files: files.map(({ type, data }) => ({ type, data })), lang: document.documentElement.lang }); }
     finally { btn.textContent = old; }
     files = []; draft = ""; app.replaceChildren(answer(last), again()); scrollTo(0, 0);
   });
-  const paid = team || me.balance > 0;
+  const paid = team || free || me.balance > 0;
   const promo = h("input", { id: "promo", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", maxlength: "40", oninput: () => { pay.textContent = promo.value.trim() ? "Use code and continue" : payText; } });
   const payText = "Pay " + price + " for one check";
   const buy = btn => busy(btn, async () => {
@@ -108,9 +109,9 @@ function ask(me) {
       h("div", { class: "field" }, h("label", { for: "files" }, "Add evidence"), input, h("p", { class: "hint" }, "Up to 5 screenshots or PDF files. Cover passwords, codes and card numbers first. Never add intimate pictures or pictures of children."), names),
       paid && tick(agree, team || api.localAi ? "This is invented evidence. I know it is sent to DeepSeek, stored in China, and may be used to train its AI."
         : h("span", null, "Send my text and files to our AI provider, Anthropic, for this check. Nelmiko keeps the answer, not the evidence. ", h("a", { href: "../privacy/#scam", target: "_blank", rel: "noopener" }, "What happens to them"))),
-      paid && !team && tick(now, h("span", null, "Start the check now. I know that once I have the answer, I can no longer withdraw from the purchase. ", h("a", { href: "../terms/#withdrawal", target: "_blank", rel: "noopener" }, "Terms"))),
+      paid && !team && !free && tick(now, h("span", null, "Start the check now. I know that once I have the answer, I can no longer withdraw from the purchase. ", h("a", { href: "../terms/#withdrawal", target: "_blank", rel: "noopener" }, "Terms"))),
       paid ? h("button", { class: "btn primary" }, "Check it now") : h("div", null, h("div", { class: "field promo" }, h("label", { for: "promo" }, "Promo code (optional)"), promo, api.test && h("p", { class: "hint" }, "In this test version the code is TEST.")), pay),
-      h("p", { class: "hint" }, team ? "Team test: checks are free here." : paid ? "You have " + me.balance + " paid " + (me.balance === 1 ? "check." : "checks.") : "You pay once. No subscription. If the check doesn't work, you keep it. An AI writes the answer." + (api.test ? "" : " Payment opens on Stripe; add your files after paying."))),
+      h("p", { class: "hint" }, team ? "Team test: checks are free here." : free ? "Free during our launch, a few checks per person and day. An AI writes the answer." : paid ? "You have " + me.balance + " paid " + (me.balance === 1 ? "check." : "checks.") : "You pay once. No subscription. If the check doesn't work, you keep it. An AI writes the answer." + (api.test ? "" : " Payment opens on Stripe; add your files after paying."))),
     me.checks.length ? card("Your earlier checks", h("ul", { class: "rows" }, me.checks.map(c => h("li", null, h("span", null, title(c.result), h("small", null, new Date(c.at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))),
       h("span", { class: "actions" }, h("button", { type: "button", class: "btn quiet", onclick: () => { app.replaceChildren(answer(c.result), again()); scrollTo(0, 0); } }, "Open"),
         h("button", { type: "button", class: "btn quiet", onclick: e => busy(e.currentTarget, async () => { await api.remove(c.id); await home("Deleted."); }) }, "Delete")))))) : null,

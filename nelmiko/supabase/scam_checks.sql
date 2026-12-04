@@ -18,8 +18,14 @@ create table public.scam_checks (
   user_id uuid not null references auth.users (id) on delete cascade,
   status text not null default 'running' check (status in ('running', 'done', 'failed')),
   result jsonb,
+  free boolean not null default false,
   created_at timestamptz not null default now()
 );
+-- Free checks used today. Kept apart from the answers, so deleting an answer doesn't give a new free check.
+create table public.check_free_use (
+  user_id uuid primary key references auth.users (id) on delete cascade, day date not null, used int not null
+);
+create table public.check_free_total (day date primary key, used int not null);
 create index scam_checks_user on public.scam_checks (user_id, created_at desc);
 
 -- Takes one paid check. Two requests at the same moment can't use the same one.
@@ -29,13 +35,30 @@ declare n int; c uuid;
 begin
   -- Give back checks that were cut off, for example by a server restart.
   perform 1 from public.check_credits where user_id = p_user for update;
-  update public.scam_checks set status = 'failed' where user_id = p_user and status = 'running' and created_at < now() - interval '10 minutes';
+  update public.scam_checks set status = 'failed' where user_id = p_user and status = 'running' and not free and created_at < now() - interval '10 minutes';
   get diagnostics n = row_count;
   update public.check_credits set balance = balance + n where user_id = p_user and n > 0;
   update public.check_credits set balance = balance - 1 where user_id = p_user and balance > 0;
   if not found then return null; end if;
   insert into public.scam_checks (user_id) values (p_user) returning id into c;
   return c;
+end $$;
+
+-- Takes one free check. Returns {"id"} or {"full": "you" | "all"}. The total limits what free checks can cost us per day.
+create function public.check_start_free(p_user uuid, p_each int, p_all int) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare today date := (now() at time zone 'utc')::date; c uuid;
+begin
+  delete from public.check_free_use where day < today;
+  insert into public.check_free_total (day, used) values (today, 0) on conflict (day) do nothing;
+  perform 1 from public.check_free_total where day = today for update;   -- one at a time, so nobody slips past a limit
+  if (select used from public.check_free_total where day = today) >= p_all then return jsonb_build_object('full', 'all'); end if;
+  if coalesce((select used from public.check_free_use where user_id = p_user), 0) >= p_each then return jsonb_build_object('full', 'you'); end if;
+  update public.check_free_total set used = used + 1 where day = today;
+  insert into public.check_free_use (user_id, day, used) values (p_user, today, 1)
+  on conflict (user_id) do update set used = public.check_free_use.used + 1;
+  insert into public.scam_checks (user_id, free) values (p_user, true) returning id into c;
+  return jsonb_build_object('id', c);
 end $$;
 
 create function public.check_finish(p_check uuid, p_result jsonb) returns void
@@ -46,10 +69,12 @@ $$;
 -- The check didn't work: give it back, once.
 create function public.check_fail(p_check uuid) returns void
 language plpgsql security definer set search_path = '' as $$
-declare u uuid;
+declare u uuid; f boolean;
 begin
-  update public.scam_checks set status = 'failed' where id = p_check and status = 'running' returning user_id into u;
-  update public.check_credits set balance = balance + 1 where user_id = u;
+  update public.scam_checks set status = 'failed' where id = p_check and status = 'running' returning user_id, free into u, f;
+  -- A failed free check still counts in the daily total, because it may have cost us money.
+  if f then update public.check_free_use set used = greatest(used - 1, 0) where user_id = u;
+  else update public.check_credits set balance = balance + 1 where user_id = u; end if;
 end $$;
 
 create function public.check_grant(p_session text, p_user uuid, p_checks int, p_amount int, p_currency text) returns boolean
@@ -79,7 +104,7 @@ $$;
 do $$
 declare t text; f regprocedure;
 begin
-  foreach t in array array['check_credits', 'check_payments', 'scam_checks'] loop
+  foreach t in array array['check_credits', 'check_payments', 'check_free_use', 'check_free_total', 'scam_checks'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from public, anon, authenticated', t);
   end loop;

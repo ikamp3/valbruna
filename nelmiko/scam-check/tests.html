@@ -27,9 +27,10 @@ try {
   };
   const denied = async (n, role, q, p) => { try { await as(role, U, q, p); ok(n, false); } catch (e) { ok(n, /permission denied/.test(e.message)); } };
   for (const r of ["anon", "authenticated"]) {
-    for (const t of ["check_credits", "check_payments", "scam_checks"]) await denied(`${r} can't read ${t}`, r, "select * from public." + t);
+    for (const t of ["check_credits", "check_payments", "check_free_use", "check_free_total", "scam_checks"]) await denied(`${r} can't read ${t}`, r, "select * from public." + t);
     await denied(`${r} can't give itself checks`, r, "select public.check_grant('x', $1, 5, 1, 'eur')", [U]);
     await denied(`${r} can't start a check directly`, r, "select public.check_start($1)", [U]);
+    await denied(`${r} can't start a free check directly`, r, "select public.check_start_free($1, 99, 99)", [U]);
     await denied(`${r} can't write a result`, r, "select public.check_finish($1, '{}')", [U]);
     await denied(`${r} can't refund itself`, r, "select public.check_fail($1)", [U]);
   }
@@ -52,6 +53,22 @@ try {
   ok("the owner can delete it", (await mine()).checks.length === 0);
   await pay("cs_2"); c = await start(); await db.query("update public.scam_checks set created_at = now() - interval '1 hour' where id = $1", [c]);
   ok("a check cut off by a crash comes back", !!(await start()) && (await mine()).balance === 0);
+  const freeStart = async (u, each = 2, total = 4) => (await as(S, null, "select public.check_start_free($1, $2, $3) v", [u, each, total]))[0].v;
+  const f1 = await freeStart(V); await as(S, null, "select public.check_finish($1, $2)", [f1.id, { verdict: "x" }]);
+  await as("authenticated", V, "select public.check_delete($1)", [f1.id]);
+  const f2 = await freeStart(V);
+  ok("free checks have a daily limit, also after deleting an answer", !!f2.id && (await freeStart(V)).full === "you");
+  await as(S, null, "select public.check_fail($1)", [f2.id]); await as(S, null, "select public.check_fail($1)", [f2.id]);
+  const f3 = await freeStart(V);
+  ok("a failed free check comes back once, never as a paid one", !!f3.id && (await freeStart(V)).full === "you" && (await mine(V)).balance === 0);
+  ok("all free checks together have a daily limit, failed ones count too", !!(await freeStart(U)).id && (await freeStart(U)).full === "all");
+  await db.query("update public.scam_checks set created_at = now() - interval '1 hour' where free");
+  await as(S, null, "select public.check_start($1)", [V]);
+  ok("a free check that was cut off never becomes a paid one", (await mine(V)).balance === 0);
+  await db.exec("update public.check_free_use set day = day - 1; update public.check_free_total set day = day - 1");
+  ok("the next day starts again", !!(await freeStart(V)).id);
+  await db.query("delete from public.scam_checks where free"); await db.query("delete from auth.users where id = $1", [V]);
+  ok("deleting the account deletes its free-check counter", (await db.query("select count(*)::int n from public.check_free_use where user_id = $1", [V])).rows[0].n === 0);
   await db.query("delete from auth.users where id = $1", [U]);
   const left = (await db.query("select (select count(*) from public.scam_checks)::int a, (select count(*) from public.check_payments where user_id is null)::int b")).rows[0];
   ok("deleting the account removes the checks and keeps anonymous payment records", left.a === 0 && left.b === 2);

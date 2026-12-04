@@ -36,7 +36,7 @@ const EXAMPLE = {
   next_steps: ["Don't fund or open a wallet for them.", "Look up the fund in an official company register yourself, not through their links.", "Ask for a normal bank transfer and offer nothing up front.", "Keep all messages and report the contact to the police."],
   lost: false
 };
-export function testBackend() {
+export function testBackend(free) {
   let email = null, balance = 0, n = 0, checks = [];
   const wait = ms => new Promise(r => setTimeout(r, ms));
   return {
@@ -50,8 +50,8 @@ export function testBackend() {
     remove: async id => { checks = checks.filter(c => c.id !== id); },
     buy: async code => { await wait(300); if (code && code.toUpperCase() !== "TEST") throw new Error("This code isn't valid or has been used up."); balance++; return code ? "Code accepted. This check is free." : "Test payment done. Nothing was charged."; },
     check: async () => {
-      if (!balance) throw new Error("You have no check left.");
-      await wait(1200); balance--;
+      if (!free && !balance) throw new Error("You have no check left.");
+      await wait(1200); if (!free) balance--;
       checks = [{ id: String(++n), at: new Date().toISOString(), result: EXAMPLE }, ...checks];
       return EXAMPLE;
     }
