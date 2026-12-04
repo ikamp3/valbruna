@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://nelmiko.com/case-room/">
+<meta name="robots" content="noindex">
+<title>Case room test · Nelmiko</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="room.css">
+</head>
+<body>
+<header class="top band">
+  <div class="in">
+    <a class="brand" href="../">Nelmiko</a>
+    <nav><a href="../scams/">Scam library</a></nav>
+  </div>
+</header>
+<div class="testbar band">
+  <div class="in">
+    <p><b>Test room.</b> Every person and number is invented. Nothing leaves your browser, and reloading starts again. Please don't enter real data.</p>
+    <div class="seg" role="group" aria-label="See the room as" id="who"></div>
+  </div>
+</div>
+<main class="room band"><div id="app"><p class="muted">Starting the test room. The first time takes a few seconds.</p></div></main>
+<script type="module">
+  import { createBackend, PEOPLE } from "./demo-backend.js";
+  import { mount } from "./app.js";
+  const app = document.getElementById("app"), who = document.getElementById("who");
+  try {
+    const backend = await createBackend();
+    let stop = null;
+    const show = key => {
+      if (stop) stop();
+      for (const b of who.children) b.setAttribute("aria-pressed", b.dataset.key === key);
+      stop = mount(app, backend.session(PEOPLE[key]), key === "host" ? "host" : "member");
+    };
+    for (const [key, p] of Object.entries(PEOPLE)) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn quiet"; b.dataset.key = key; b.textContent = p.label;
+      b.onclick = () => show(key);
+      who.append(b);
+    }
+    show("member");
+  } catch (e) {
+    console.error(e);
+    app.textContent = "The test room couldn't start. Check your internet connection and reload the page.";
+  }
+</script>
+</body>
+</html>
