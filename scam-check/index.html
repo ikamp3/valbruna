@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta name="robots" content="noindex">
+<title>Check a suspicious message, call or offer · Vallbruna</title>
+<meta name="description" content="Share a message, call or offer. See which known scam it matches, how likely it is a scam, and what to do now.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../case-room/room.css">
+</head>
+<body>
+<header class="top band">
+  <div class="in">
+    <a class="brand" href="../"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true" width="26" height="26"><clipPath id="vbclip-s"><path d="M16 3.2 L26.6 6.3 C27.2 16.5 24.6 24.6 16 28.9 C7.4 24.6 4.8 16.5 5.4 6.3 Z"/></clipPath><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 25.3 L12.4 13.2 L16.3 18 L19.6 14.1 L29 24.8" stroke-width="2.1" clip-path="url(#vbclip-s)"/><path d="M16 3.2 L26.6 6.3 C27.2 16.5 24.6 24.6 16 28.9 C7.4 24.6 4.8 16.5 5.4 6.3 Z" stroke-width="2.4"/></g></svg>Vallbruna</a>
+    <nav><a href="../scams/">Scam library</a></nav>
+  </div>
+</header>
+<div class="testbar band" id="testbar" hidden>
+  <div class="in"><p><b>Test version.</b> Nothing is sent or charged, and the answer is always the same invented example. Please don't use real evidence.</p></div>
+</div>
+<main class="room band"><div class="narrow">
+  <h1>Not sure? <em>Check it first.</em></h1>
+  <p class="lead">Share the message, call or offer. We tell you which known scam it matches, how likely it is a scam, and what to do now.</p>
+  <div class="warn">If you are on the phone with them now, hang up. If you just paid, call your bank first.</div>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <div id="app"></div>
+</div></main>
+<footer class="band">
+  <div class="in"><span>© 2026 Vallbruna SE</span><a href="../">Home</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy</a></div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"
+        integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script src="../supabase/public-config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

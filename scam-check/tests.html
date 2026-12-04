@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scam check tests</title><link rel="stylesheet" href="../legal.css"></head>
+<body><main class="band"><h1>Scam check tests</h1><p id="sum">Running…</p><ol id="out"></ol></main>
+<script type="module">
+import { PGlite } from "https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.2.17/dist/index.js";
+import { earnsCheck } from "../supabase/functions/stripe-webhook/core.js";
+import * as C from "../supabase/functions/scam-check/core.js";
+let good = 0, all = 0;
+const ok = (n, c) => { all++; if (c) good++; const li = document.createElement("li"); li.textContent = (c ? "OK: " : "FAIL: ") + n; document.getElementById("out").append(li); };
+const T = async u => (await fetch(u, { cache: "no-store" })).text();
+const U = "00000000-0000-4000-8000-000000000001", V = "00000000-0000-4000-8000-000000000002";
+try {
+  const db = new PGlite();
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users (id uuid primary key);
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('t.uid', true), '')::uuid $$;
+    grant usage on schema auth, public to anon, authenticated, service_role;
+    alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+    alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`);
+  await db.exec(await T("../supabase/scam_checks.sql"));
+  await db.query("insert into auth.users values ($1), ($2)", [U, V]);
+  const as = async (role, u, q, p = []) => {
+    await db.query("select set_config('t.uid', $1, false)", [u || ""]); await db.exec("set role " + role);
+    try { return (await db.query(q, p)).rows; } finally { await db.exec("reset role"); }
+  };
+  const denied = async (n, role, q, p) => { try { await as(role, U, q, p); ok(n, false); } catch (e) { ok(n, /permission denied/.test(e.message)); } };
+  for (const r of ["anon", "authenticated"]) {
+    for (const t of ["check_credits", "check_payments", "scam_checks"]) await denied(`${r} can't read ${t}`, r, "select * from public." + t);
+    await denied(`${r} can't give itself checks`, r, "select public.check_grant('x', $1, 5, 1, 'eur')", [U]);
+    await denied(`${r} can't start a check directly`, r, "select public.check_start($1)", [U]);
+    await denied(`${r} can't write a result`, r, "select public.check_finish($1, '{}')", [U]);
+    await denied(`${r} can't refund itself`, r, "select public.check_fail($1)", [U]);
+  }
+  await denied("a visitor can't list checks", "anon", "select public.check_mine()");
+  const S = "service_role", start = async () => (await as(S, null, "select public.check_start($1) v", [U]))[0].v;
+  const mine = async (u = U) => (await as("authenticated", u, "select public.check_mine() v"))[0].v;
+  const pay = async id => (await as(S, null, "select public.check_grant($1, $2, 1, 490, 'eur') v", [id, U]))[0].v;
+  ok("without a payment there is no check", await start() === null);
+  ok("a payment adds one check", await pay("cs_1") === true && (await mine()).balance === 1);
+  ok("the same payment never counts twice", await pay("cs_1") === false && (await mine()).balance === 1);
+  let c = await start();
+  ok("a check can be used only once", !!c && await start() === null);
+  await as(S, null, "select public.check_fail($1)", [c]); await as(S, null, "select public.check_fail($1)", [c]);
+  ok("a failed check comes back exactly once", (await mine()).balance === 1);
+  c = await start(); await as(S, null, "select public.check_finish($1, $2)", [c, { verdict: "x" }]); await as(S, null, "select public.check_fail($1)", [c]);
+  ok("a finished check is not refunded", (await mine()).balance === 0 && (await mine()).checks.length === 1);
+  await as("authenticated", V, "select public.check_delete($1)", [c]);
+  ok("another person can't see or delete it", (await mine(V)).checks.length === 0 && (await mine()).checks.length === 1);
+  await as("authenticated", U, "select public.check_delete($1)", [c]);
+  ok("the owner can delete it", (await mine()).checks.length === 0);
+  await pay("cs_2"); c = await start(); await db.query("update public.scam_checks set created_at = now() - interval '1 hour' where id = $1", [c]);
+  ok("a check cut off by a crash comes back", !!(await start()) && (await mine()).balance === 0);
+  await db.query("delete from auth.users where id = $1", [U]);
+  const left = (await db.query("select (select count(*) from public.scam_checks)::int a, (select count(*) from public.check_payments where user_id is null)::int b")).rows[0];
+  ok("deleting the account removes the checks and keeps anonymous payment records", left.a === 0 && left.b === 2);
+
+  const lib = JSON.parse(await T("../scams/library.json"));
+  const q = C.buildRequest(lib, { text: "hello there", files: [{ type: "application/pdf", data: "AAAA" }, { type: "image/png", data: "AAAA" }], lang: "de" });
+  ok("the request has the right model, files and language", q.model === "claude-sonnet-5-5" && q.messages[0].content.map(x => x.type).join() === "document,image,text" && /German/.test(q.messages[0].content[2].text));
+  ok("Claude can only choose scams that exist, or none", q.output_config.format.schema.properties.scheme.enum.join() === [...lib.map(s => s.slug), "none"].join());
+  ok("input that is too short is refused", C.problemWith({ text: "hi", files: [] }) !== "");
+  ok("other file types are refused", C.problemWith({ text: "x".repeat(30), files: [{ type: "text/html", data: "AAAA" }] }) !== "");
+  ok("more than 5 files are refused", C.problemWith({ text: "x".repeat(30), files: Array(6).fill({ type: "image/png", data: "AAAA" }) }) !== "");
+  ok("normal input is accepted", C.problemWith({ text: "x".repeat(30), files: [{ type: "image/png", data: "AAAA" }] }) === "");
+  const msg = (o, stop = "end_turn") => ({ stop_reason: stop, content: [{ type: "thinking", thinking: "" }, { type: "text", text: JSON.stringify(o) }] });
+  const r = C.readAnswer(msg({ verdict: "likely_scam", likelihood: 100, scheme: lib[0].slug, summary: "s" }), lib);
+  ok("we never claim 100%", r.likelihood === 95 && r.scheme.title === lib[0].title);
+  const dq = C.buildDeepSeekRequest(lib, { text: "hello there", files: [{ type: "image/png", data: "AAAA" }], lang: "cs" });
+  ok("DeepSeek gets the same rules, the pictures and the answer format", dq.messages[0].content.startsWith(q.system[0].text) && /json/.test(dq.messages[0].content) && dq.messages[1].content[0].image_url.url === "data:image/png;base64,AAAA" && /Czech/.test(dq.messages[1].content[1].text));
+  const ds = (o, stop = "stop") => ({ choices: [{ finish_reason: stop, message: { content: typeof o === "string" ? o : JSON.stringify(o) } }] });
+  const answer = { verdict: "suspicious", likelihood: 62, scheme: "invented-scheme", summary: "Be careful.", signs: ["wrong", { evidence: "a", why: "b" }], missing: "wrong", next_steps: [1, "Call your bank."] };
+  const d = C.readDeepSeek(ds(answer), lib);
+  ok("an invented scam name and badly formed parts are dropped", d.scheme === null && d.likelihood === 60 && d.signs.length === 1 && d.missing.length === 0 && d.next_steps.join() === "Call your bank.");
+  const fails = f => { try { f(); return false; } catch { return true; } };
+  ok("empty, cut off or wrong answers are errors", fails(() => C.readDeepSeek(ds("   "), lib)) && fails(() => C.readDeepSeek(ds(answer, "length"), lib)) && fails(() => C.readDeepSeek(ds({ ...answer, verdict: "safe" }), lib)) && fails(() => C.readDeepSeek({}, lib)));
+  ok("no percentage when we can't judge", C.readAnswer(msg({ verdict: "not_enough_information", likelihood: 50, scheme: "none", summary: "s" }), lib).likelihood === null);
+  let threw = false; try { C.readAnswer(msg({}, "max_tokens"), lib); } catch { threw = true; }
+  ok("an unfinished answer is an error, so the check is returned", threw);
+  const ev = (o, type = "checkout.session.completed") => ({ type, data: { object: { mode: "payment", status: "complete", payment_status: "paid", amount_total: 490, client_reference_id: U, metadata: { product: "scam_check" }, ...o } } });
+  ok("a paid order gives a check", earnsCheck(ev({})));
+  ok("an order with a 100% promo code gives a check", earnsCheck(ev({ amount_total: 0, payment_status: "no_payment_required" })));
+  ok("an order that isn't paid yet gives nothing", !earnsCheck(ev({ payment_status: "unpaid" })));
+  ok("an order with no total gives nothing", !earnsCheck(ev({ amount_total: null, payment_status: "unpaid" })));
+  ok("an expired order gives nothing", !earnsCheck(ev({ status: "expired", amount_total: 0 })));
+  ok("other products and other messages give nothing", !earnsCheck(ev({ metadata: {} })) && !earnsCheck(ev({}, "checkout.session.expired")));
+} catch (e) { ok("unexpected: " + e.message, false); }
+document.getElementById("sum").textContent = `${good} of ${all} passed`;
+</script></body></html>

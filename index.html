@@ -126,25 +126,11 @@ em.s { font-family: var(--f-serif); font-style: italic; font-weight: 400; letter
 .hero h1 em.s { color: #DCE2FF; }
 .hero .sub { font-size: clamp(17px, 1.6vw, 21px); color: rgba(255,255,255,.82); max-width: 54ch; }
 .hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.hero-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; margin: 18px 0 0; font-size: 15px; }
+.hero-more a { color: inherit; opacity: .9; text-underline-offset: 4px; padding: 6px 0; }
 .hero .ctas .btn-primary { background: #fff; color: #0B1317; }
 /* Free exposure check section */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.free-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
-.free-grid h2 { font-size: clamp(34px, 4.8vw, 60px); margin-top: 18px; }
-.free-grid .lead { margin-top: 18px; }
-.freeform { display: flex; gap: 10px; margin-top: 28px; max-width: 560px; }
-.freeform input { flex: 1; min-width: 0; height: 52px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 400 17px var(--f-display); }
-.freeform input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-.freeform .btn { height: 52px; }
-.free-fine { color: var(--muted); font-size: 14.5px; margin-top: 12px; max-width: 56ch; }
-.comp { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(22px, 3vw, 32px); display: grid; gap: 12px; }
-.comp h3 { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; margin: 0; }
-.comp p { margin: 0; color: var(--muted); font-size: 15.5px; }
-.comp-link { color: var(--accent); font-weight: 600; text-decoration: none; }
-.comp-link:hover { text-decoration: underline; }
-.comp .comp-fine { font-size: 13px; }
-@media (max-width: 900px) { .free-grid { grid-template-columns: 1fr; } }
-@media (max-width: 520px) { .freeform { flex-direction: column; } .freeform .btn { justify-content: center; } }
 .hero .meta { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; color: rgba(255,255,255,.62); text-transform: uppercase; }
 
 /* report card (product visual) */
@@ -421,13 +407,13 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
       <li><a href="#recovery" data-i18n="nav.recovery">After a scam</a></li>
       <li><a href="#pricing" data-i18n="nav.pricing">Pricing</a></li>
       <li><a href="#company" data-i18n="nav.company">Company</a></li>
-      <li class="menu-only"><a href="check/" data-i18n="nav.check">Free check</a></li>
+      <li class="menu-only"><a href="scam-check/" data-i18n="nav.check">Check a scam</a></li>
       <li class="menu-only"><a href="#start" data-i18n="cta.access">Get early access</a></li>
     </ul>
     <span class="spacer"></span>
     <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="de" aria-pressed="false">DE</button><button type="button" data-lang="cs" aria-pressed="false">CS</button></div>
     <a class="btn btn-ghost hide-sm" href="#banks" data-i18n="cta.bank">Partner as a bank</a>
-    <a class="btn btn-primary" href="#free" data-i18n="nav.check">Free check</a>
+    <a class="btn btn-primary" href="scam-check/" data-i18n="nav.check">Check a scam</a>
     <button class="nav-toggle" id="navtoggle" aria-label="Open menu" data-i18n-aria="aria.menu" aria-expanded="false" aria-controls="navlinks">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     </button>
@@ -443,9 +429,10 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
     <h1 data-i18n="hero.h1">Spot the scam <em class="s">before you pay.</em></h1>
     <p class="sub" data-i18n="hero.sub">A call, a message, an email, an investment tip, a job offer, a contract, an investor. AI makes every scam look real. Share it with Vallbruna and get a clear answer in seconds: what's wrong, how sure we are, and what to do next.</p>
     <div class="ctas">
-      <a class="btn btn-primary" href="#free" data-i18n="hero.cta">Check your email for free</a>
-      <a class="btn btn-ghost" href="#banks" data-i18n="cta.bank">Partner as a bank</a>
+      <a class="btn btn-primary" href="scam-check/" data-i18n="hero.now">I think I'm being scammed</a>
+      <a class="btn btn-ghost" href="scammed/" data-i18n="hero.past">I have been scammed</a>
     </div>
+    <p class="hero-more"><a href="#banks" data-i18n="cta.bank">Partner as a bank</a></p>
 
     <div class="stage">
       <div class="tabs" role="tablist" aria-label="Example checks" data-i18n-aria="aria.examples">
@@ -623,12 +610,12 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
       <div>
         <span class="eyebrow" data-i18n="zone.eyebrow">Privacy by design</span>
         <h3 data-i18n="zone.h">Your data stays yours.</h3>
-        <p class="lead" data-i18n="zone.lead">Personal details are separated from what we analyse and replaced with pseudonyms. Banks can run Vallbruna inside their own network. Your files are never sent to outside AI models. Data is hosted in your region, starting with the EU.</p>
+        <p class="lead" data-i18n="zone.lead">You decide what to share. It is used for your check and nothing else. We keep the answer in the EU until you delete it, and we don't keep your files.</p>
       </div>
       <div class="zstack">
-        <div class="zone"><span class="z" data-i18n="zone.z1">ZONE 1</span><div><b data-i18n="zone.z1h">Identity vault</b><span data-i18n="zone.z1p">Names, phone numbers and IBANs become reversible pseudonyms. Keys stay in a hardware vault in your region.</span></div></div>
-        <div class="zone c"><span class="z" data-i18n="zone.z2">ZONE 2</span><div><b data-i18n="zone.z2h">Analysis</b><span data-i18n="zone.z2p">Sees only pseudonymised content. Nothing leaves for an outside AI model.</span></div></div>
-        <div class="zone"><span class="z" data-i18n="zone.z3">ZONE 3</span><div><b data-i18n="zone.z3h">Signals &amp; sealed evidence</b><span data-i18n="zone.z3p">Scam signals and sealed case files, released only when you say so.</span></div></div>
+        <div class="zone"><span class="z" data-i18n="zone.z1">STEP 1</span><div><b data-i18n="zone.z1h">You share</b><span data-i18n="zone.z1p">Only what the check needs. Cover passwords, codes and card numbers first.</span></div></div>
+        <div class="zone c"><span class="z" data-i18n="zone.z2">STEP 2</span><div><b data-i18n="zone.z2h">We check</b><span data-i18n="zone.z2p">Our AI provider, Anthropic, analyses it for us and may not train its models on it.</span></div></div>
+        <div class="zone"><span class="z" data-i18n="zone.z3">STEP 3</span><div><b data-i18n="zone.z3h">You keep control</b><span data-i18n="zone.z3p">Open your answer again or delete it at any time. We don't show it to anyone else.</span></div></div>
       </div>
     </div>
   </div>
@@ -676,30 +663,6 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
   </div>
 </section>
 
-<!-- FREE CHECK -->
-<section class="s band" id="free" style="padding-top:0">
-  <div class="wrap free-grid">
-    <div>
-      <span class="eyebrow" data-i18n="free.eyebrow">Free · 30 seconds</span>
-      <h2 data-i18n="free.h2">Has your email <em class="s">leaked?</em></h2>
-      <p class="lead" data-i18n="free.lead">Scammers buy leaked data to make fake messages look real: your name, your bank, the shop you ordered from. See what is already out there about you, and what to do next.</p>
-      <form class="freeform" id="freeForm" novalidate>
-        <label for="freeEmail" class="sr-only">Email address</label>
-        <input id="freeEmail" type="email" inputmode="email" autocomplete="email" required placeholder="you@example.com">
-        <button class="btn btn-primary" type="submit" data-i18n="free.btn">Check it free</button>
-      </form>
-      <p class="free-fine" data-i18n="free.fine">We email you a code to confirm the address is yours. That creates your free Vallbruna account.</p>
-    </div>
-    <aside class="comp">
-      <h3 data-i18n="comp.h">Scammed with leaked data? You may be owed compensation.</h3>
-      <p data-i18n="comp.p1">Under EU data protection law (GDPR, Article 82), a company that failed to protect your data can owe you compensation. The EU Court of Justice has confirmed this can include non-material harm, such as losing control over your data or the fear that it will be misused.</p>
-      <p data-i18n="comp.p2">If a phishing call or scam message used details from a data breach, or you lost money, keep every piece of evidence. Our Recovery Desk helps you document the case.</p>
-      <a href="#recovery" class="comp-link" data-i18n="comp.link">How the Recovery Desk helps →</a>
-      <p class="comp-fine" data-i18n="comp.fine">General information, not legal advice. Whether you have a claim depends on your case and your country.</p>
-    </aside>
-  </div>
-</section>
-
 <!-- PRICING -->
 <section class="s band" id="pricing" style="padding-top:0">
   <div class="wrap">
@@ -709,7 +672,7 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
     </div>
     <div class="plans">
       <div class="plan"><span class="who" data-i18n="price.bank.who">Through your bank</span><h3 data-i18n="price.bank.h">Included</h3><div class="price">€0</div><ul><li data-i18n="price.bank.l1">Free when your bank partners with Vallbruna</li><li data-i18n="price.bank.l2">Unlimited checks</li><li data-i18n="price.bank.l3">Family alerts and Recovery Desk</li></ul><a class="btn btn-line" href="#banks" data-i18n="price.bank.btn">Ask your bank</a></div>
-      <div class="plan"><span class="who" data-i18n="price.free.who">Everyone</span><h3 data-i18n="price.free.h">Free</h3><div class="price">€0</div><ul><li data-i18n="price.free.l1">3 checks a month</li><li data-i18n="price.free.l2">Data-breach exposure check</li><li data-i18n="price.free.l3">Links, messages and calls</li></ul><a class="btn btn-line" href="check/" data-i18n="price.free.btn">Try it free now</a></div>
+      <div class="plan"><span class="who" data-i18n="price.free.who">Everyone</span><h3 data-i18n="price.free.h">Free</h3><div class="price">€0</div><ul><li data-i18n="price.free.l1">The public scam library</li><li data-i18n="price.free.l3">First steps if you were scammed</li></ul><a class="btn btn-line" href="scams/" data-i18n="price.free.btn">Open the scam library</a></div>
       <div class="plan feat"><span class="who" data-i18n="price.fam.who">Households</span><h3>Family Shield</h3><div class="price" data-i18n="price.fam.price">$19.99<small> / month</small></div><ul><li data-i18n="price.fam.l1">Up to 6 people, including Senior Shield</li><li data-i18n="price.fam.l2">Unlimited checks</li><li data-i18n="price.fam.l3">One-tap family alerts</li><li data-i18n="price.fam.l4">Recovery Desk discount</li></ul><a class="btn btn-primary" href="#start" data-i18n="cta.access">Get early access</a></div>
       <div class="plan"><span class="who" data-i18n="price.biz.who">Businesses</span><h3 data-i18n="price.biz.h">Business Shield</h3><div class="price" data-i18n="price.biz.price">From $99<small> / month</small></div><ul><li data-i18n="price.biz.l1">Supplier, invoice and bank-detail checks</li><li data-i18n="price.biz.l2">Investor checks for founders</li><li data-i18n="price.biz.l3">Team accounts and API</li></ul><a class="btn btn-line" href="#start" data-i18n="price.biz.btn">Talk to us</a></div>
     </div>
@@ -751,9 +714,9 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
   <div class="wrap">
     <span class="meta ctameta" data-i18n="end.meta">Early access · first pilots in Europe</span>
     <h2 data-i18n="end.h2">Before you pay, click or reply, <em class="s">ask Vallbruna whether it's a scam.</em></h2>
-    <p data-i18n="end.p">Start with a free account and our data-breach check, or bring Vallbruna to your bank's customers.</p>
+    <p data-i18n="end.p">Check something that worries you, or bring Vallbruna to your bank's customers.</p>
     <div class="row">
-      <a class="btn btn-primary" href="check/" data-i18n="end.btn">Create your free account</a>
+      <a class="btn btn-primary" href="scam-check/" data-i18n="end.btn">Check it now</a>
       <a class="btn btn-ghost" href="#banks" data-i18n="cta.bank">Partner as a bank</a>
     </div>
     <p class="notice" id="notice" role="status"></p>
@@ -768,7 +731,7 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
         <a class="brand" href="#top"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true" width="26" height="26"><clipPath id="vbclip-foot"><path d="M16 3.2 L26.6 6.3 C27.2 16.5 24.6 24.6 16 28.9 C7.4 24.6 4.8 16.5 5.4 6.3 Z"/></clipPath><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 25.3 L12.4 13.2 L16.3 18 L19.6 14.1 L29 24.8" stroke-width="2.1" clip-path="url(#vbclip-foot)"/><path d="M16 3.2 L26.6 6.3 C27.2 16.5 24.6 24.6 16 28.9 C7.4 24.6 4.8 16.5 5.4 6.3 Z" stroke-width="2.4"/></g></svg>Vallbruna</a>
         <p style="max-width:34ch" data-i18n="foot.tag">Before you pay, click or reply, ask Vallbruna whether it's a scam.</p>
       </div>
-      <div><h4 data-i18n="foot.c1">Product</h4><ul><li><a href="#how" data-i18n="nav.how">How it works</a></li><li><a href="#recovery">Recovery Desk</a></li><li><a href="check/" data-i18n="nav.check">Free check</a></li><li><a href="scams/" data-i18n="foot.library">Scam library</a></li><li><a href="#pricing" data-i18n="nav.pricing">Pricing</a></li></ul></div>
+      <div><h4 data-i18n="foot.c1">Product</h4><ul><li><a href="#how" data-i18n="nav.how">How it works</a></li><li><a href="#recovery">Recovery Desk</a></li><li><a href="scam-check/" data-i18n="nav.check">Check a scam</a></li><li><a href="scams/" data-i18n="foot.library">Scam library</a></li><li><a href="#pricing" data-i18n="nav.pricing">Pricing</a></li></ul></div>
       <div><h4 data-i18n="foot.c2">Solutions</h4><ul><li><a href="#banks" data-i18n="foot.l1">Banks</a></li><li><a href="#people" data-i18n="foot.l2">Families</a></li><li><a href="#people" data-i18n="foot.l3">Businesses</a></li></ul></div>
       <div><h4 data-i18n="nav.company">Company</h4><ul><li><a href="#company" data-i18n="foot.l4">About</a></li><li><a href="#engine" data-i18n="foot.l5">Security</a></li><li><a href="#start" data-i18n="foot.l6">Contact</a></li><li><a href="terms/" data-href-en="terms/" data-href-de="de/agb/" data-href-cs="cs/obchodni-podminky/" data-i18n="foot.terms">Terms</a></li><li><a href="privacy/" data-href-en="privacy/" data-href-de="de/datenschutz/" data-href-cs="cs/ochrana-osobnich-udaju/" data-i18n="foot.privacy">Privacy</a></li></ul></div>
     </div>
@@ -776,7 +739,7 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
   </div>
 </footer>
 
-<script src="i18n.js"></script>
+<script src="i18n.js?v=20261204d"></script>
 <script>
 (function () {
   var I = window.VB_I18N || { meta: {}, report: {} };
@@ -851,14 +814,6 @@ footer .brand { color: var(--night-fg); margin-bottom: 14px; }
   var nav = document.querySelector(".nav"), tog = document.getElementById("navtoggle");
   tog.addEventListener("click", function () { var o = nav.classList.toggle("open"); tog.setAttribute("aria-expanded", o ? "true" : "false"); });
   document.querySelectorAll("#navlinks a").forEach(function (a) { a.addEventListener("click", function () { nav.classList.remove("open"); tog.setAttribute("aria-expanded", "false"); }); });
-
-  var ff = document.getElementById("freeForm");
-  if (ff) ff.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var v = document.getElementById("freeEmail").value.trim();
-    try { if (v) sessionStorage.setItem("vb_prefill_email", v); } catch (x) {}
-    location.href = "check/";
-  });
 
   var img = new Image();
   img.onload = function () { document.getElementById("heroPhoto").classList.add("has-img"); };

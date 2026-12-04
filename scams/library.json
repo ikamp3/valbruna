@@ -1,0 +1,84 @@
+[
+ {
+  "slug": "fake-investor-proof-of-funds",
+  "title": "The fake investor who wants proof of funds",
+  "meta": "Business · Crypto · Meeting abroad · 7 reports, including an FBI warning",
+  "card": "An “investor” offers your company a large sum, but first wants to see a commission in crypto in your wallet. Then the wallet is emptied.",
+  "category": "business",
+  "pretends_to_be": "A venture capitalist, a family fund or a rich investor's representative",
+  "wants": "Crypto worth 10% or more of the investment, in a wallet they can get into",
+  "steps": [
+   "They find you where founders look for money: public investment websites, conferences or crowdfunding platforms. One founder was told, “we found you on Crunchbase”.",
+   "The talks feel real. They ask about your product and your numbers, and may sign a confidentiality agreement or a letter of intent. The FBI says this can last months.",
+   "They invite you to meet in a European city to close the deal. The FBI names Amsterdam and Barcelona. One startup met them in Rome.",
+   "Then comes the condition: you must show crypto worth 10% or more of the investment. They call it a commission, prepaid interest, escrow or proof that your company is solvent.",
+   "You keep it in your own wallet, so it feels safe. But they find a way in. Vienna police describe cameras on the ceiling filming phones while a password or recovery phrase was typed. The FBI describes founders being told to share private keys or connect the wallet to a malicious site.",
+   "The money goes and so do they. One startup lost about 4 million dollars in USDC, minutes after the “investor” photographed the balance."
+  ],
+  "signs": [
+   "You have to prove you have money. In a normal deal the investor proves it.",
+   "You must pay or show something before the investment arrives.",
+   "It has to be crypto. A normal bank transfer or bank statement isn't enough.",
+   "They want a particular wallet app, or a new wallet set up with them present.",
+   "They ask for a small test payment, want you to scan a QR code, or want to hold or photograph your phone.",
+   "They won't name the fund or the person behind it until you have shown the money.",
+   "They keep the camera off on video calls.",
+   "When you ask questions, they say this is how business is done in Europe, or that you are being impolite."
+  ],
+  "updated": "2026-12-03"
+ },
+ {
+  "slug": "family-new-number",
+  "title": "“Mum, it's me, new number”",
+  "meta": "Family · SMS & WhatsApp · Bank transfer · 12 reports from 4 countries",
+  "card": "Your “child” has a broken phone and a new number, and needs you to pay an invoice. Now also by phone, with an AI-cloned voice.",
+  "category": "family",
+  "pretends_to_be": "Your son or daughter, sometimes another relative or a friend",
+  "wants": "A bank transfer “for an invoice”, often several",
+  "steps": [
+   "A message from a number you don't know: “Hi mum, my phone fell in the water. This is my new number, write to me on WhatsApp.” It often uses no name, just “mum” or “dad”.",
+   "You reply and save the number. The “child” chats for a while so it feels normal. If you try to call, nobody answers: the new phone “isn't set up yet” or the SIM “isn't activated”.",
+   "Then the problem: they have an invoice due today, but their banking app doesn't work on the new phone. Could you pay it? They'll pay you back tomorrow.",
+   "They send an account number and an amount, sometimes an account abroad, and ask for a screenshot of the payment as “confirmation”.",
+   "As soon as one payment goes through, another invoice appears. Czech police describe a 72-year-old who made five payments to three different accounts before a bank employee stopped the sixth."
+  ],
+  "signs": [
+   "A “new number” and a broken or lost phone, all in the first message.",
+   "A foreign country code. Czech police saw a wave of messages from French numbers (+33), while Czech numbers start with +420.",
+   "They never use their own name or yours: only “mum” or “dad”.",
+   "They can text but can't call, and they don't answer when you call.",
+   "Their banking “doesn't work”, so you have to pay for them.",
+   "The account belongs to a stranger or is abroad.",
+   "Time pressure, and guilt: “please don't let me down”.",
+   "“Delete my old number.” That is the one number that would expose them."
+  ],
+  "updated": "2026-12-03"
+ },
+ {
+  "slug": "fake-recruiter-booking-link",
+  "title": "The fake recruiter booking-link scam",
+  "meta": "Jobs · Email · Account takeover · 4 documented campaigns",
+  "card": "A “recruiter” offers a great job and a link to book your interview. The booking page steals your Google or Facebook login.",
+  "category": "jobs",
+  "pretends_to_be": "Recruiters at well-known brands, from Coca-Cola and Meta to LVMH and Zara",
+  "wants": "Your Google or Facebook login and your two-factor codes",
+  "steps": [
+   "A “recruiter” from a well-known brand writes to you, often using the name of a real employee. Some only send the link after you reply, so the conversation feels genuine.",
+   "They send a link to “book your interview” on what looks like a Calendly page or a company careers site.",
+   "You pick a time slot and fill in your details. Then the page asks you to “Continue with Google” or sign in with Facebook. Some versions only accept a work email address.",
+   "A login window opens inside the page. It shows a real-looking Google or Facebook address, but it is fake. Your password and then your two-factor codes go straight to the scammers, in real time.",
+   "The page shows “Meeting confirmed” or seems to hang. Meanwhile the scammers take over the account: business email, ad accounts, and everything linked to it."
+  ],
+  "signs": [
+   "You were contacted out of the blue, and the pay is well above the market for the role.",
+   "A booking or careers page asks you to sign in with Google, Microsoft or Facebook. Real booking pages never need your password.",
+   "The login window can't be dragged outside the browser page: it is a picture of a window, not a real one.",
+   "The page insists on your work email, or asks for a two-factor code to “confirm” an interview.",
+   "The web address is neither the company's own website nor the real scheduling service's address.",
+   "There is time pressure: “slots close today”, “the hiring manager is only free this week”.",
+   "The recruiter's profile is new, has few connections, or uses a photo that looks generated.",
+   "They want to move the conversation off LinkedIn quickly."
+  ],
+  "updated": "2026-12-02"
+ }
+]
