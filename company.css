@@ -4,7 +4,7 @@ main { max-width: none; padding: 0; }
 section { padding-block: clamp(56px, 9vw, 104px); }
 section + section { border-top: 1px solid var(--line); }
 .top .in, footer .in { max-width: 1080px; }
-.hero { background: linear-gradient(rgba(11,19,23,.55), rgba(11,19,23,.78)), url(img/ridge-night.jpg) center / cover, var(--night); color: var(--night-fg); padding-block: clamp(88px, 15vw, 176px); }
+.hero { background: linear-gradient(90deg, rgba(11,19,23,.72) 0%, rgba(11,19,23,.45) 55%, rgba(11,19,23,.2) 100%), url(img/valley-lights.jpg) center 65% / cover, var(--night); color: var(--night-fg); padding-block: clamp(88px, 15vw, 176px); }
 .hero .eyebrow { color: var(--night-fg); }
 .hero h1 { font-size: clamp(42px, 7.2vw, 84px); max-width: 13ch; }
 .lead { font-size: clamp(18px, 2vw, 21px); line-height: 1.5; max-width: 56ch; margin: 0 0 28px; }
