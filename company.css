@@ -26,3 +26,4 @@ section + section { border-top: 1px solid var(--line); }
 .addr p { margin: 10px 0 0; }
 [id] { scroll-margin-top: 16px; }
 @media (max-width: 680px) { .top nav .wide { display: none; } }
+div.card:hover { border-color: var(--line); }
