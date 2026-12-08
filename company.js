@@ -1,4 +1,4 @@
-// Texts in English, German and Czech. The page itself is in English, so it also works without this script.
+// Texts in English, German, French, Spanish and Czech. The page itself is in English, so it also works without this script.
 const T = {
  "en": {
   "title": "Vallbruna SE: the company behind Nelmiko",
@@ -80,6 +80,86 @@ const T = {
   "i3h": "Jede Meldung hilft der nächsten",
   "i3p": "Jede neue Meldung macht den nächsten Treffer wahrscheinlicher. Banken, Polizei und Anwälte bekommen einen Fall mit mehreren Opfern statt des Wortes einer einzelnen Person."
  },
+ "fr": {
+  "title": "Vallbruna SE : la société derrière Nelmiko",
+  "desc": "Vallbruna SE développe Nelmiko, qui relie les personnes touchées par les mêmes escrocs, pour que de nombreux petits signalements deviennent un seul dossier.",
+  "nav.product": "Produit",
+  "nav.founders": "Fondateurs",
+  "nav.contact": "Contact",
+  "open": "Ouvrir Nelmiko",
+  "h1": "Les escrocs font des milliers de victimes. <em>Chacune signale seule.</em>",
+  "lead": "Vallbruna SE développe Nelmiko. Nelmiko relie les personnes touchées par les mêmes escrocs, grâce aux numéros de téléphone, aux comptes et aux sites web qu’ils ont utilisés. Ainsi, de nombreux petits signalements deviennent un seul dossier.",
+  "prod.eyebrow": "Notre produit",
+  "prod.p": "Tout ce qui s’adresse aux victimes se trouve sur nelmiko.com.",
+  "c1h": "Signaler une arnaque",
+  "c1p": "Racontez à Nelmiko ce qui s’est passé et ce que les escrocs ont utilisé. Nous cherchons les autres victimes. Gratuit.",
+  "c2h": "Dossiers ouverts",
+  "c2p": "Des arnaques signalées par d’autres personnes, vérifiées par un humain et publiées sans leurs noms.",
+  "c3h": "Vérifier avant de payer",
+  "c3p": "Vous hésitez ? Faites vérifier un message, un appel ou une offre. La première vérification est gratuite.",
+  "con.h": "Banques, investisseurs <em>et presse</em>",
+  "con.p": "Vous souhaitez proposer Nelmiko à vos clients, investir ou écrire sur nous ? Envoyez-nous un e-mail.",
+  "co.h": "Informations sur la société",
+  "co.p": "Société européenne (Societas Europaea)<br>Varšavská 715/36, Vinohrady, 120 00 Prague 2, République tchèque<br>Numéro d’identification (IČO) : 29797276<br>Registre du commerce tenu par le tribunal municipal de Prague, dossier H 2835",
+  "f.terms": "Conditions",
+  "f.priv": "Confidentialité",
+  "lang": "Langue",
+  "team.eyebrow": "Les fondateurs",
+  "team.quote": "Les escrocs travaillent en réseau, par-delà les frontières et les langues. <em>Désormais, leurs victimes aussi.</em>",
+  "team.r1": "Fondateur et CEO",
+  "team.b1a": "Fort de quinze ans dans la haute finance et la détection de fraude, Irakli sait comment l’argent circule – et comment il est volé. Son parcours couvre des levées de capitaux en banque d’investissement sur les marchés développés et émergents, la trésorerie crypto et la sécurité DeFi depuis 2017, plus de dix ans d’audits d’intégrité des espèces, ainsi que l’aide apportée aux autorités pour démanteler des escroqueries transfrontalières complexes. Il est titulaire d’une licence et d’un master en économie, d’un Master of Science en finance quantitative et d’un MBA en gouvernance et management publics. Il parle dix langues, a vécu dans cinq pays et en a visité quatre-vingt-dix. Chez Vallbruna, il dirige la stratégie, le produit et les partenariats.",
+  "team.r2": "Cofondateur et président",
+  "team.b2a": "En 1992, Pavel gagnait 4 500 couronnes par mois et l’agence de traduction qui l’employait ne le payait pas. Il a acheté une annonce dans un journal qu’il n’avait pas les moyens de s’offrir. Quand les banques ont refusé de le suivre, il a vendu son appartement pour ouvrir cinq agences – toutes rentables en quelques mois. En trois décennies, il a fait de ce pari l’un des 50 plus grands prestataires de services linguistiques au monde, présent dans plus de 15 pays et plus de 100 langues. Diplômé (licence et master) de l’École supérieure d’économie de Prague, il apporte à Vallbruna trente ans d’exécution internationale et une capacité éprouvée à bâtir à grande échelle.",
+  "team.li": "Profil LinkedIn",
+  "idea.eyebrow": "Notre idée",
+  "idea.h": "Relier les pièces. <em>Puis agir ensemble.</em>",
+  "i1h": "Un signalement isolé passe facilement inaperçu",
+  "i1p": "Les victimes signalent seules, auprès de banques et de commissariats différents, souvent dans des pays différents. Chaque affaire semble petite.",
+  "i2h": "Les correspondances révèlent le réseau",
+  "i2p": "Quand des signalements partagent un numéro de téléphone, un compte ou un site web, ils vont ensemble. Une personne chez Nelmiko vérifie chaque correspondance avant toute mise en relation.",
+  "i3h": "Chaque signalement aide le suivant",
+  "i3p": "Chaque nouveau signalement rend la prochaine correspondance plus probable. Banques, police et avocats reçoivent un dossier avec plusieurs victimes, au lieu de la parole d’une seule personne."
+ },
+ "es": {
+  "title": "Vallbruna SE: la empresa detrás de Nelmiko",
+  "desc": "Vallbruna SE desarrolla Nelmiko, que conecta a las personas afectadas por los mismos estafadores para que muchas denuncias pequeñas se conviertan en un solo caso.",
+  "nav.product": "Producto",
+  "nav.founders": "Fundadores",
+  "nav.contact": "Contacto",
+  "open": "Abrir Nelmiko",
+  "h1": "Los estafadores golpean a miles. <em>Cada víctima denuncia sola.</em>",
+  "lead": "Vallbruna SE desarrolla Nelmiko. Nelmiko conecta a las personas afectadas por los mismos estafadores a través de los números de teléfono, las cuentas y las webs que usaron. Así, muchas denuncias pequeñas se convierten en un solo caso.",
+  "prod.eyebrow": "Nuestro producto",
+  "prod.p": "Todo lo que necesitan las víctimas está en nelmiko.com.",
+  "c1h": "Denunciar una estafa",
+  "c1p": "Cuéntale a Nelmiko qué pasó y qué usaron los estafadores. Nosotros buscamos a los demás. Gratis.",
+  "c2h": "Casos abiertos",
+  "c2p": "Estafas denunciadas por otras personas, revisadas por una persona y publicadas sin sus nombres.",
+  "c3h": "Comprueba antes de pagar",
+  "c3p": "¿Aún tienes dudas? Comprueba un mensaje, una llamada o una oferta. La primera comprobación es gratis.",
+  "con.h": "Bancos, inversores <em>y prensa</em>",
+  "con.p": "¿Quieres ofrecer Nelmiko a tus clientes, invertir o escribir sobre nosotros? Escríbenos un correo.",
+  "co.h": "Datos de la empresa",
+  "co.p": "Sociedad anónima europea (Societas Europaea)<br>Varšavská 715/36, Vinohrady, 120 00 Praga 2, República Checa<br>Número de identificación (IČO): 29797276<br>Registro Mercantil del Tribunal Municipal de Praga, expediente H 2835",
+  "f.terms": "Condiciones",
+  "f.priv": "Privacidad",
+  "lang": "Idioma",
+  "team.eyebrow": "Los fundadores",
+  "team.quote": "Los estafadores trabajan en redes, por encima de fronteras e idiomas. <em>Ahora sus víctimas también pueden.</em>",
+  "team.r1": "Fundador y CEO",
+  "team.b1a": "Con quince años en finanzas de alto nivel y detección de fraude, Irakli sabe cómo se mueve el dinero y cómo se roba. Su trayectoria abarca captaciones de capital en banca de inversión en mercados desarrollados y emergentes, tesorería cripto y seguridad DeFi desde 2017, más de una década de auditorías de integridad del efectivo y apoyo a las autoridades para desmantelar estafas transfronterizas complejas. Tiene grado y máster en economía, un Master of Science en finanzas cuantitativas y un MBA en gobernanza y gestión pública. Habla diez idiomas, ha vivido en cinco países y ha visitado noventa. En Vallbruna dirige la estrategia, el producto y las alianzas.",
+  "team.r2": "Cofundador y presidente",
+  "team.b2a": "En 1992, Pavel ganaba 4.500 coronas al mes y la agencia de traducción para la que trabajaba no le pagaba. Compró un anuncio en un periódico que no podía permitirse. Cuando los bancos le dijeron que no, vendió su piso para abrir cinco oficinas, todas rentables en pocos meses. En las tres décadas siguientes convirtió esa apuesta en uno de los 50 mayores proveedores de servicios lingüísticos del mundo, con presencia en más de 15 países y más de 100 idiomas. Con grado y máster por la Universidad de Economía de Praga, aporta a Vallbruna treinta años de ejecución internacional y una capacidad probada para crecer a gran escala.",
+  "team.li": "Perfil de LinkedIn",
+  "idea.eyebrow": "Nuestra idea",
+  "idea.h": "Unir las piezas. <em>Y actuar juntos.</em>",
+  "i1h": "Una denuncia aislada se ignora fácilmente",
+  "i1p": "Las víctimas denuncian solas, en bancos y comisarías distintos, a menudo en países distintos. Cada caso parece pequeño.",
+  "i2h": "Las coincidencias revelan la red",
+  "i2p": "Cuando varias denuncias comparten un número de teléfono, una cuenta o una web, van juntas. Una persona de Nelmiko revisa cada coincidencia antes de poner a nadie en contacto.",
+  "i3h": "Cada denuncia ayuda a la siguiente",
+  "i3p": "Cada nueva denuncia hace más probable la siguiente coincidencia. Bancos, policía y abogados reciben un caso con varias víctimas, en lugar de la palabra de una sola persona."
+ },
  "cs": {
   "title": "Vallbruna SE: společnost za Nelmikem",
   "desc": "Vallbruna SE vyvíjí Nelmiko. Nelmiko propojuje lidi, které podvedli stejní podvodníci, aby se z mnoha malých oznámení stal jeden případ.",
@@ -126,7 +206,7 @@ function setLang(l, save) {
   document.title = T[l].title;
   document.querySelector('meta[name="description"]').content = T[l].desc;
   document.querySelectorAll("[data-t]").forEach(e => { e.innerHTML = T[l][e.dataset.t]; });
-  document.querySelectorAll("footer [data-en]").forEach(e => { e.href = "https://nelmiko.com/" + e.dataset[l]; });
+  document.querySelectorAll("footer [data-en]").forEach(e => { e.href = "https://nelmiko.com/" + (e.dataset[l] || e.dataset.en); });
   document.querySelector(".lng").setAttribute("aria-label", T[l].lang);
   document.querySelectorAll("[data-l]").forEach(a => a.setAttribute("aria-current", a.dataset.l === l));
   if (save) try { localStorage.setItem("vb-lang", l); } catch (e) {}
@@ -134,5 +214,5 @@ function setLang(l, save) {
 document.querySelectorAll("[data-l]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); setLang(a.dataset.l, true); history.replaceState(null, "", a.hash); }));
 let l = location.hash.slice(1);
 if (!T[l]) try { l = localStorage.getItem("vb-lang"); } catch (e) {}
-if (!T[l]) l = { de: "de", cs: "cs", sk: "cs" }[(navigator.language || "en").slice(0, 2).toLowerCase()] || "en";
+if (!T[l]) l = { de: "de", fr: "fr", es: "es", cs: "cs", sk: "cs" }[(navigator.language || "en").slice(0, 2).toLowerCase()] || "en";
 setLang(l, false);
