@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://mainnet-public.mirrornode.hedera.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Hedera · Lock check</title>
+<style>
+*{box-sizing:border-box}body{background:#edf1ec;color:#153831;font:16px/1.5 system-ui;margin:0}main{max-width:780px;margin:5vh auto;padding:20px}header,section{padding:clamp(20px,4vw,36px);border-radius:20px;margin-bottom:14px;background:white}header{background:#103e36;color:white}small{font-weight:650;letter-spacing:.11em}header small{color:#aeedc9}h1{font-size:clamp(28px,6vw,52px);letter-spacing:-.05em;margin:20px 0 0}h2{font-size:20px;margin:0 0 10px}p{margin:8px 0}button{border:none;background:#bdf394;color:#12342c;font:inherit;font-weight:650;padding:12px 19px;border-radius:12px;margin:12px 6px 0 0;cursor:pointer}button:disabled{opacity:.5;cursor:default}code{overflow-wrap:anywhere;display:block;font-size:14px}dt{font-weight:600;margin-top:12px}dd{margin:0}footer{padding:10px;color:#405d54}#status{color:#c3efdb}#clock{font-variant-numeric:tabular-nums;font-weight:bold}
+</style>
+<main>
+<header><small>HEDERA MAINNET · READ ONLY</small>
+<h1 id="total">Token lock</h1><p id="payee"></p>
+<p id="status" role="status">Checking Hedera…</p>
+<button id="refresh">Check live lock</button><button id="simulate" disabled>Simulate withdrawal</button></header>
+<section><h2>Unlock time</h2>
+<strong id="expiry">Awaiting verification</strong><p id="local"></p><p id="clock"></p><p id="block"></p>
+<p>Check again after expiry to enable simulation. A simulation spends no HBAR and moves no tokens.</p></section>
+<section><h2>DaVinciGraph V2 · 0.0.8215492</h2>
+<code>0x00000000000000000000000000000000007d5bc4</code>
+<dl><dt>Function · zero HBAR attached</dt><dd><code>withdrawUnlockedAmount(address,address,address)</code></dd>
+<dt>1 · Token</dt><dd><code id="token"></code></dd>
+<dt>2 · Creator</dt><dd><code id="creator"></code></dd>
+<dt>3 · Beneficiary</dt><dd><code id="recipient"></code></dd></dl>
+<p>The three addresses identify this lock. The contract reads the full amount from storage. No allowance is needed.</p></section>
+<footer>This page only queries Hedera’s public Mainnet mirror node. It cannot connect to a wallet, sign or submit a transaction. Never enter wallet secrets.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id) , to='0x00000000000000000000000000000000007d5bc4';
+let end=0;
+const tx=location.hash.slice(1);
+async function digest(s){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),v=>v.toString(16).padStart(2,'0')).join('')}
+function tick(){
+ if(!end)return;
+ const s=Math.max(0,end-Math.floor(Date.now()/1000));
+ el('clock').textContent=s?'Device countdown · '+[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':'):'Check live Mainnet time to confirm eligibility.';
+}
+tick();setInterval(tick,1000);
+async function read(path,data,wallet){
+ const res=await fetch('https://mainnet-public.mirrornode.hedera.com/api/v1/'+path,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(18000),...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from:wallet,to,data,estimate:false,block:'latest'})}:{})});
+ if(!res.ok)throw Error('Mirror query failed (HTTP '+res.status+'). Stop and recheck.');
+ return res.json()
+}
+function check(ok,msg){if(!ok)throw Error(msg)}
+async function verify(sim){
+ el('simulate').disabled=el('refresh').disabled=true;
+ el('status').textContent='Verifying contract, lock and recipient…';
+ el('block').textContent='';
+ try{
+ check(await digest(tx)==='4540377dd80170384ac30a5987a206ebe338791a20a8d8dd01b26160d48861d7','Open the complete link provided for this lock.');
+ const c=await read('contracts/0.0.8215492');
+ const hash=await digest(c.runtime_bytecode);
+ check(c.deleted===false&&c.evm_address===to&&c.contract_id==='0.0.8215492'&&hash==='c6b62fb1e92d91fb5bbcfb4e11447ffdb0b11b67b45a06e0a43a66fd8107e982','Contract verification failed.');
+ const result=await read('contracts/results/'+tx);
+ check(result.contract_id===c.contract_id&&result.to===to&&result.result==='SUCCESS','Creation record mismatch.');
+ const event=result.logs.find(x=>x.address===to&&x.topics[0]==='0x5ea4ddfc857cb3ab1d172e4c1646145f2cfb2afca4547f04dd48faae44895270');
+ check(event&&event.topics.length===4&&event.topics[2]===event.topics[3]&&/^0x[0-9a-f]{128}$/.test(event.data),'Unexpected lock event.');
+ const args=event.topics.slice(1).map(x=>x.slice(2)).join('');
+ const wallet='0x'+event.topics[2].slice(-40), token='0x'+event.topics[1].slice(-40);
+ const account=tx.split('-')[0],id='0.0.'+BigInt(token);
+ const [a,t,r,b,l,origin]=await Promise.all([read('accounts/'+account),read('tokens/'+id),read('accounts/'+account+'/tokens?token.id='+id),read('blocks?order=desc&limit=1'),read('contracts/call','0x54187509'+args,wallet),read('blocks/'+result.block_number)]);
+ check(a.evm_address===wallet&&a.deleted===false&&a.receiver_sig_required===false&&r.tokens[0]?.token_id===id,'Recipient or association changed.');
+ check(t.token_id===id&&t.deleted===false&&t.decimals==='8'&&t.type==='FUNGIBLE_COMMON'&&t.custom_fees.fixed_fees.length===0&&t.custom_fees.fractional_fees.length===0,'Token details changed.');
+ check(/^0x[0-9a-f]{192}$/i.test(l.result),'Invalid lock response.');
+ const [amount,start,duration]=l.result.slice(2).match(/.{64}/g).map(x=>BigInt('0x'+x));
+ check(amount!==0n,'No active lock at this key. Check withdrawal history.');
+ check(amount===BigInt(event.data.slice(0,66))&&start===BigInt(origin.timestamp.from.split('.')[0])&&duration===BigInt('0x'+event.data.slice(66)),'Lock changed. Stop and review.');
+ end=Number(start+duration);
+ el('total').textContent=(amount/100000000n).toLocaleString('en-US')+'.'+String(amount%100000000n).padStart(8,'0')+' '+t.symbol;
+ el('payee').textContent='Expected payout to '+account+' · Token '+id;
+ el('token').textContent=token;
+ el('creator').textContent=el('recipient').textContent=wallet;
+ el('expiry').textContent=new Date(end*1000).toUTCString();
+ el('local').textContent='Your local time · '+new Date(end*1000).toLocaleString(undefined,{dateStyle:'long',timeStyle:'long'});
+ tick();
+ const now=Math.floor(Number(b.blocks[0].timestamp.from));
+ check(Number.isSafeInteger(now),'Missing block time.');
+ el('block').textContent='Block '+b.blocks[0].number+' · '+new Date(now*1000).toUTCString();
+ if(now<end){el('status').textContent='Lock verified · Still locked at the checked block.';return}
+ if(sim){
+ const result=await read('contracts/call','0x4d556d3a'+args,wallet);
+ check(result.result==='0x','Unexpected simulation result.');
+ el('status').textContent='Simulation succeeded. No transaction was submitted.';
+ }else el('status').textContent='Lock verified · Time condition met. Run the simulation before signing.';
+ el('simulate').disabled=false;
+ }catch(e){el('status').textContent='Unconfirmed · '+e.message}
+ finally{el('refresh').disabled=false}
+}
+el('refresh').onclick=()=>verify(false);el('simulate').onclick=()=>verify(true);verify(false)
+</script></html>
