@@ -11,7 +11,7 @@
 #caption{margin-top:22px;font-weight:600}h1{overflow-wrap:anywhere;font-size:clamp(22px,6vw,43px)}
 </style>
 <main>
-<header><small>HEDERA MAINNET · READ ONLY</small>
+<header><small>HEDERA MAINNET · SIGNING DISABLED</small>
 <h1 id="total">Token lock</h1><p id="payee"></p>
 <p id="caption">Time until unlock</p>
 <div id="clock" role="timer" aria-labelledby="caption">
@@ -21,6 +21,13 @@
 </div>
 <p id="status" role="status">Checking Hedera…</p>
 <button id="refresh">Check live lock</button><button id="simulate" disabled>Simulate withdrawal</button></header>
+<section><h2>HashPack for Chrome</h2>
+<p id="connection" role="status">Open this full link in Chrome with HashPack enabled.</p>
+<button id="connect" disabled>Connect HashPack</button>
+<button id="review" disabled>Review withdrawal</button>
+<p id="summary" role="status">Review becomes available after expiry and a matching wallet connection.</p>
+<p>Approve account access only. This page cannot request a signature or submit a transaction.</p>
+</section>
 <section><h2>Unlock time</h2>
 <strong id="expiry">Awaiting verification</strong><p id="local"></p><p id="block"></p>
 <p>Check again after expiry to enable simulation. A simulation spends no HBAR and moves no tokens.</p></section>
@@ -31,7 +38,7 @@
 <dt>2 · Creator</dt><dd><code id="creator"></code></dd>
 <dt>3 · Beneficiary</dt><dd><code id="recipient"></code></dd></dl>
 <p>The three addresses identify this lock. The contract reads the full amount from storage. No allowance is needed.</p></section>
-<footer>This page only queries Hedera’s public Mainnet mirror node. It cannot connect to a wallet, sign or submit a transaction. Never enter wallet secrets.</footer>
+<footer>Direct Chrome extension connection. No WalletConnect. Account checks stay in your browser. Public lock data comes from Hedera. Never enter wallet secrets.</footer>
 </main>
 <script>
 const el=id=>document.getElementById(id) , to='0x00000000000000000000000000000000007d5bc4';
@@ -52,7 +59,67 @@ async function read(path,data,wallet){
  return res.json()
 }
 function check(ok,msg){if(!ok)throw Error(msg)}
+const providers=new Set();
+let expected='',linked=false,mature=false,busy=false,connecting=false,epoch=0;
+function controls(){
+ el('connect').disabled=busy||connecting||!expected||providers.size>1;
+ el('review').disabled=busy||connecting||!linked||!mature;
+}
+function resetLink(message){
+ epoch++;linked=false;
+ el('connection').textContent=message;
+ el('summary').textContent='Review requires a matching wallet connection and an expired lock.';
+ controls();
+}
+window.addEventListener('eip6963:announceProvider',({detail})=>{
+ const p=detail?.provider;
+ if(detail?.info?.rdns!=='app.hashpack'||detail.info.name!=='HashPack'||p?.isHashPack!==true||typeof p.request!=='function'||typeof p.on!=='function'||providers.has(p))return;
+ providers.add(p);
+ if(providers.size>1){resetLink('Multiple HashPack providers detected. Stop and check Chrome extensions.');return}
+ for(const event of ['accountsChanged','chainChanged','disconnect'])p.on(event,()=>resetLink('Wallet session changed. Reconnect to verify.'));
+ el('connection').textContent='HashPack detected. Select the beneficiary account on Hedera Mainnet.';
+ controls();
+});
+function discover(){window.dispatchEvent(new Event('eip6963:requestProvider'))}
+discover();
+async function checkWallet(p){
+ const version=epoch;
+ const chain=await p.request({method:'eth_chainId'});
+ check(BigInt(chain)===295n,'Select Hedera Mainnet in HashPack and reconnect.');
+ const accounts=await p.request({method:'eth_accounts'});
+ check(Array.isArray(accounts)&&accounts[0]?.toLowerCase()===expected,'Select the beneficiary in HashPack and reconnect.');
+ check(version===epoch&&providers.size===1,'Wallet changed. Reconnect and verify.');
+}
+el('connect').onclick=async()=>{
+ if(connecting||busy||!expected)return;
+ discover();
+ if(providers.size!==1){resetLink('Open this exact link in Chrome with only one HashPack extension enabled and site access allowed.');return}
+ const [p]=providers;
+ connecting=true;resetLink('Waiting for account access in HashPack…');
+ try{
+ const accounts=await p.request({method:'eth_requestAccounts'});
+ check(Array.isArray(accounts)&&accounts[0]?.toLowerCase()===expected,'Select the beneficiary account in HashPack and reconnect.');
+ await checkWallet(p);
+ linked=true;el('connection').textContent='Connected · Hedera Mainnet · '+tx.split('-')[0];
+ el('summary').textContent=mature?'Ready for a fresh simulation and review.':'Review unlocks after expiry. Click Check live lock then.';
+ }catch(e){resetLink(e?.message||'Connection declined or unavailable.')}
+ finally{connecting=false;controls()}
+};
+el('review').onclick=async()=>{
+ if(!linked||!mature||busy||connecting)return;
+ const version=epoch;
+ const ok=await verify(true);
+ if(!ok||!linked||epoch!==version)return;
+ try{
+ await checkWallet([...providers][0]);
+ check(linked&&epoch===version&&mature&&!busy,'Recheck the lock and wallet.');
+ el('summary').textContent='Simulation passed · '+el('total').textContent+' to '+tx.split('-')[0]+' via 0.0.8215492 · withdrawUnlockedAmount · 0 HBAR attached. Network fees apply. Awaiting explicit approval. Nothing signed or submitted.';
+ }catch(e){resetLink(e?.message||'Wallet check failed.')}
+};
 async function verify(sim){
+ if(busy)return false;
+ busy=true;mature=false;expected='';controls();
+ el('summary').textContent='Review requires a matching wallet connection and an expired lock.';
  el('simulate').disabled=el('refresh').disabled=true;
  el('status').textContent='Verifying contract, lock and recipient…';
  el('block').textContent='';
@@ -86,15 +153,19 @@ async function verify(sim){
  const now=Math.floor(Number(b.blocks[0].timestamp.from));
  check(Number.isSafeInteger(now),'Missing block time.');
  el('block').textContent='Block '+b.blocks[0].number+' · '+new Date(now*1000).toUTCString();
+ expected=wallet;
  if(now<end){el('status').textContent='Lock verified · Still locked at the checked block.';return}
+ mature=true;
  if(sim){
  const result=await read('contracts/call','0x4d556d3a'+args,wallet);
  check(result.result==='0x','Unexpected simulation result.');
  el('status').textContent='Simulation succeeded. No transaction was submitted.';
  }else el('status').textContent='Lock verified · Time condition met. Run the simulation before signing.';
  el('simulate').disabled=false;
- }catch(e){el('status').textContent='Unconfirmed · '+e.message}
- finally{el('refresh').disabled=false}
+ if(linked)el('summary').textContent='Ready for a fresh simulation and review.';
+ return true;
+ }catch(e){mature=false;expected='';el('status').textContent='Unconfirmed · '+e.message;return false}
+ finally{busy=false;controls();el('refresh').disabled=false}
 }
 el('refresh').onclick=()=>verify(false);el('simulate').onclick=()=>verify(true);verify(false)
 </script></html>
