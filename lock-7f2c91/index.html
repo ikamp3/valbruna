@@ -5,14 +5,24 @@
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Hedera · Lock check</title>
 <style>
 *{box-sizing:border-box}body{background:#edf1ec;color:#153831;font:16px/1.5 system-ui;margin:0}main{max-width:780px;margin:5vh auto;padding:20px}header,section{padding:clamp(20px,4vw,36px);border-radius:20px;margin-bottom:14px;background:white}header{background:#103e36;color:white}small{font-weight:650;letter-spacing:.11em}header small{color:#aeedc9}h1{font-size:clamp(28px,6vw,52px);letter-spacing:-.05em;margin:20px 0 0}h2{font-size:20px;margin:0 0 10px}p{margin:8px 0}button{border:none;background:#bdf394;color:#12342c;font:inherit;font-weight:650;padding:12px 19px;border-radius:12px;margin:12px 6px 0 0;cursor:pointer}button:disabled{opacity:.5;cursor:default}code{overflow-wrap:anywhere;display:block;font-size:14px}dt{font-weight:600;margin-top:12px}dd{margin:0}footer{padding:10px;color:#405d54}#status{color:#c3efdb}#clock{font-variant-numeric:tabular-nums;font-weight:bold}
+#clock{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 16px;text-align:center}
+#clock span{padding:10px 0;border-radius:12px;background:#215247;color:#d2ede1;font-size:clamp(10px,2vw,13px);letter-spacing:.07em;text-transform:uppercase}
+#clock b{display:block;color:#bdf394;font-size:clamp(32px,9vw,66px);line-height:1.15;letter-spacing:-.03em}
+#caption{margin-top:22px;font-weight:600}h1{overflow-wrap:anywhere;font-size:clamp(22px,6vw,43px)}
 </style>
 <main>
 <header><small>HEDERA MAINNET · READ ONLY</small>
 <h1 id="total">Token lock</h1><p id="payee"></p>
+<p id="caption">Time until unlock</p>
+<div id="clock" role="timer" aria-labelledby="caption">
+<span><b id="hours">--</b>Hours</span>
+<span><b id="minutes">--</b>Minutes</span>
+<span><b id="seconds">--</b>Seconds</span>
+</div>
 <p id="status" role="status">Checking Hedera…</p>
 <button id="refresh">Check live lock</button><button id="simulate" disabled>Simulate withdrawal</button></header>
 <section><h2>Unlock time</h2>
-<strong id="expiry">Awaiting verification</strong><p id="local"></p><p id="clock"></p><p id="block"></p>
+<strong id="expiry">Awaiting verification</strong><p id="local"></p><p id="block"></p>
 <p>Check again after expiry to enable simulation. A simulation spends no HBAR and moves no tokens.</p></section>
 <section><h2>DaVinciGraph V2 · 0.0.8215492</h2>
 <code>0x00000000000000000000000000000000007d5bc4</code>
@@ -31,7 +41,9 @@ async function digest(s){return Array.from(new Uint8Array(await crypto.subtle.di
 function tick(){
  if(!end)return;
  const s=Math.max(0,end-Math.floor(Date.now()/1000));
- el('clock').textContent=s?'Device countdown · '+[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':'):'Check live Mainnet time to confirm eligibility.';
+ const parts=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0'));
+ ['hours','minutes','seconds'].forEach((id,i)=>el(id).textContent=parts[i]);
+ el('caption').textContent=s?'Time until unlock · device clock':'Countdown complete · check live lock';
 }
 tick();setInterval(tick,1000);
 async function read(path,data,wallet){
@@ -64,7 +76,7 @@ async function verify(sim){
  check(amount!==0n,'No active lock at this key. Check withdrawal history.');
  check(amount===BigInt(event.data.slice(0,66))&&start===BigInt(origin.timestamp.from.split('.')[0])&&duration===BigInt('0x'+event.data.slice(66)),'Lock changed. Stop and review.');
  end=Number(start+duration);
- el('total').textContent=(amount/100000000n).toLocaleString('en-US')+'.'+String(amount%100000000n).padStart(8,'0')+' '+t.symbol;
+ el('total').textContent=(amount/100000000n).toLocaleString('en-US')+('.'+String(amount%100000000n).padStart(8,'0')).replace(/\.?0+$/,'')+' '+t.symbol;
  el('payee').textContent='Expected payout to '+account+' · Token '+id;
  el('token').textContent=token;
  el('creator').textContent=el('recipient').textContent=wallet;
